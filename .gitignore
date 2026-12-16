@@ -20,3 +20,6 @@ node_modules/
 
 # Exportaciones de un workspace: contienen IDs reales
 fabric-export/
+
+# Caché local del detector de diseño
+.impeccable/hook.cache.json
