@@ -8,8 +8,11 @@ mock_provider "fabric" {
   }
 }
 
+# Fija también las opcionales, para que no influya un terraform.tfvars local.
 variables {
-  capacity_name = "capacidad-simulada"
+  capacity_name      = "capacidad-simulada"
+  admin_group_id     = null
+  deployer_object_id = null
 }
 
 run "un_workspace_por_entorno_de_la_spec" {
