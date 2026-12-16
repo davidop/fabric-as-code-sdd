@@ -1,0 +1,6 @@
+fabric-cicd==1.6.0
+ms-fabric-cli==1.9.0
+azure-identity
+pytest==8.2.2
+pyyaml==6.0.3
+requests==2.32.3

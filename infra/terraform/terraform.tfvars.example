@@ -1,0 +1,6 @@
+# Copia este archivo a terraform.tfvars (ignorado por Git).
+capacity_name = "<nombre-de-tu-capacidad>"
+
+# Opcionales
+# admin_group_id     = "<object-id-del-grupo>"
+# deployer_object_id = "<object-id-de-la-service-principal>"

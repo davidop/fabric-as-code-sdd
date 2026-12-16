@@ -1,0 +1,54 @@
+name: deploy-test
+
+# Los workspaces los crea Terraform antes (infra/terraform).
+# Este workflow publica los artefactos y comprueba el resultado.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Ensayo: no llama a Fabric"
+        required: true
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+
+permissions:
+  contents: read
+
+concurrency: deploy-test
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: test
+    env:
+      FABRIC_TENANT_ID: ${{ secrets.FABRIC_TENANT_ID }}
+      FABRIC_CLIENT_ID: ${{ secrets.FABRIC_CLIENT_ID }}
+      FABRIC_CLIENT_SECRET: ${{ secrets.FABRIC_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Puerta de la especificación
+        run: python scripts/sdd/validate_spec.py
+
+      - name: Ensayo
+        if: inputs.dry_run == 'true'
+        run: |
+          python scripts/sdd/deploy.py --environment test --dry-run
+          python scripts/sdd/smoke_test.py --environment test --dry-run
+
+      - name: Publicar con fabric-cicd
+        if: inputs.dry_run == 'false'
+        run: python scripts/sdd/deploy.py --environment test
+
+      - name: Comprobar con Fabric CLI
+        if: inputs.dry_run == 'false'
+        run: |
+          # El runner no tiene llavero del sistema: sin esta opción fab no puede guardar la sesión.
+          fab config set encryption_fallback_enabled true
+          fab auth login -u "$FABRIC_CLIENT_ID" -p "$FABRIC_CLIENT_SECRET" --tenant "$FABRIC_TENANT_ID"
+          python scripts/sdd/smoke_test.py --environment test

@@ -1,0 +1,44 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  spec:
+    name: Especificación y artefactos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Puerta de la especificación
+        run: python scripts/sdd/validate_spec.py
+      - name: Tests
+        run: pytest -q
+      - name: Ensayo del despliegue
+        run: |
+          python scripts/sdd/deploy.py --environment test --dry-run
+          python scripts/sdd/smoke_test.py --environment test --dry-run
+
+  terraform:
+    name: Infraestructura
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false
+      - run: terraform validate
+      - name: Terraform test (proveedor simulado)
+        run: terraform test

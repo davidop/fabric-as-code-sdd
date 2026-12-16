@@ -1,0 +1,30 @@
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "azure-subscription-id",
+      "description": "ID de la suscripción de Azure"
+    },
+    {
+      "type": "promptString",
+      "id": "azure-tenant-id",
+      "description": "ID del tenant de Microsoft Entra"
+    }
+  ],
+  "servers": {
+    "azure": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@azure/mcp@latest",
+        "server",
+        "start"
+      ],
+      "env": {
+        "AZURE_SUBSCRIPTION_ID": "${input:azure-subscription-id}",
+        "AZURE_TENANT_ID": "${input:azure-tenant-id}"
+      }
+    }
+  }
+}

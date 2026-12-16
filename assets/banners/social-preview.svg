@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="t d">
+<title id="t">Fabric as Code: de la especificación al despliegue con SDD</title>
+<desc id="d">Una especificación, solution.yml, sale de una caja de regalo. Terraform, fabric-cicd, Fabric CLI y GitHub Actions. Fabric Christmas Presents 2026, David Oliva y Jorge Fernández Sánchez.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#072a1d"/><stop offset=".6" stop-color="#0b3b29"/><stop offset="1" stop-color="#0e5a3e"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#f4c430" stop-opacity=".30"/><stop offset="1" stop-color="#f4c430" stop-opacity="0"/></radialGradient>
+<linearGradient id="box" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5242c"/><stop offset="1" stop-color="#b3141b"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffdc63"/><stop offset="1" stop-color="#e5b01b"/></linearGradient>
+</defs>
+<rect width="1280" height="640" fill="url(#bg)"/>
+<circle cx="1000" cy="300" r="360" fill="url(#halo)"/>
+<g fill="#fff">
+<circle cx="700" cy="70" r="4" opacity=".5"/><circle cx="760" cy="190" r="3" opacity=".4"/><circle cx="1228" cy="96" r="5" opacity=".5"/><circle cx="1206" cy="250" r="3" opacity=".5"/><circle cx="640" cy="112" r="3" opacity=".35"/><circle cx="1240" cy="392" r="4" opacity=".4"/><circle cx="768" cy="402" r="4" opacity=".35"/><circle cx="560" cy="58" r="3" opacity=".4"/><circle cx="790" cy="62" r="3" opacity=".4"/><circle cx="1100" cy="34" r="3" opacity=".4"/>
+</g>
+<path d="M620 640 Q800 566 1000 572 T1280 560 V640Z" fill="#eef3f1"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<text x="70" y="98" fill="#f4c430" font-size="32" font-weight="800">Fabric as Code</text>
+<text x="67" y="206" fill="#fff" font-size="56" font-weight="900">DE LA ESPECIFICACIÓN</text>
+<text x="67" y="276" fill="#f4c430" font-size="56" font-weight="900">AL DESPLIEGUE <tspan fill="#fff">CON SDD</tspan></text>
+<text x="70" y="344" fill="#dcebe3" font-size="27">Menos ClickOps, más especificaciones, código</text>
+<text x="70" y="379" fill="#dcebe3" font-size="27">y automatización</text>
+<rect x="70" y="413" width="526" height="50" rx="12" fill="#0f4a34" stroke="#4fa581"/>
+<text x="90" y="446" fill="#bfe8d3" font-size="22">Terraform · fabric-cicd · Fabric CLI · GitHub Actions</text>
+<text x="70" y="547" fill="#fff" font-size="26" font-weight="600">Fabric Christmas Presents 2026</text>
+<text x="70" y="585" fill="#b5d3c4" font-size="21">David Oliva × Jorge Fernández Sánchez</text>
+</g>
+<!-- Caja: fondo -->
+<path d="M824 404 H1176 V440 H824Z" fill="#7d0c12"/>
+<!-- Especificación -->
+<g transform="rotate(-3 1000 260)">
+<path d="M852 84 Q852 70 866 70 H1106 L1148 112 V430 H852Z" fill="#fff"/>
+<path d="M1106 70 L1148 112 H1106Z" fill="#c9d9d1"/>
+<g font-family="Cascadia Code, Consolas, monospace" font-size="20" font-weight="600">
+<text x="876" y="112" fill="#0e5a3e" font-weight="700">solution.yml</text>
+<path d="M876 128 H1124" stroke="#d5e2db" stroke-width="2"/>
+<text x="876" y="164" fill="#b3141b">environments:</text>
+<text x="900" y="194" fill="#132a20">dev:</text>
+<text x="900" y="224" fill="#132a20">test:</text>
+<text x="876" y="264" fill="#b3141b">items:</text>
+<text x="900" y="294" fill="#132a20">- Lakehouse</text>
+<text x="900" y="324" fill="#132a20">- Notebook</text>
+<text x="876" y="364" fill="#b3141b">verify:</text>
+</g>
+<g fill="none" stroke="#1e8a5f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M1098 187 l8 8 l14 -16"/><path d="M1098 217 l8 8 l14 -16"/><path d="M1098 287 l8 8 l14 -16"/><path d="M1098 317 l8 8 l14 -16"/>
+</g>
+</g>
+<!-- Caja: frente -->
+<path d="M836 436 H1164 V592 Q1164 604 1152 604 H848 Q836 604 836 592Z" fill="url(#box)"/>
+<rect x="814" y="402" width="372" height="46" rx="8" fill="#d91c24"/>
+<rect x="814" y="440" width="372" height="8" fill="#7d0c12" opacity=".35"/>
+<rect x="974" y="402" width="52" height="202" fill="url(#gold)"/>
+<g fill="url(#gold)" stroke="#b98a0c" stroke-width="2">
+<path d="M1000 424 Q930 372 914 410 Q908 446 1000 424Z"/><path d="M1000 424 Q1070 372 1086 410 Q1092 446 1000 424Z"/>
+<circle cx="1000" cy="422" r="15"/>
+</g>
+</svg>

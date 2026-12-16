@@ -1,0 +1,11 @@
+# Parametrización de fabric-cicd: qué cambia de un entorno a otro al publicar.
+# El Lakehouse no aparece aquí porque el notebook lo referencia por logicalId
+# y fabric-cicd lo sustituye por el ID del workspace de destino.
+find_replace:
+  - find_value: 'ENVIRONMENT\s*=\s*"(.*?)"'
+    is_regex: "true"
+    replace_value:
+      dev: "dev"
+      test: "test"
+    item_type: "Notebook"
+    item_name: "nb_fabricgsd_dev_weu_001"

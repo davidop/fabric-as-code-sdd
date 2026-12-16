@@ -1,0 +1,31 @@
+# Contrato de la solución: la parte de la especificación que leen las máquinas.
+# Lo consumen Terraform (workspaces), fabric-cicd (ítems) y Fabric CLI (smoke test).
+# Si cambia aquí, cambia el despliegue. No añadas GUIDs ni secretos.
+solution: ventas-contoso
+
+environments:
+  dev:
+    workspace: ws-fabricsdd-dev
+  test:
+    workspace: ws-fabricsdd-test
+
+items:
+  - name: lakehouse_fabricgsd_dev_001
+    type: Lakehouse
+    requirements: [RF-01]
+  - name: nb_fabricgsd_dev_weu_001
+    type: Notebook
+    requirements: [RF-02, RF-03, RF-04]
+
+# Datos de ejemplo que el smoke test sube al Lakehouse antes de ejecutar el notebook.
+seed:
+  lakehouse: lakehouse_fabricgsd_dev_001
+  source: data/raw/sales.csv
+  target: Files/raw
+
+# Qué se ejecuta y qué tiene que existir después para dar el despliegue por bueno.
+verify:
+  run: nb_fabricgsd_dev_weu_001.Notebook
+  tables:
+    - Tables/dbo/silver_sales
+    - Tables/dbo/gold_sales_metrics

@@ -1,0 +1,49 @@
+{
+  "project": {
+    "name": "Fabric as Code: de la especificación al despliegue con SDD",
+    "repository": "davidop/fabric-as-code-sdd",
+    "workspaceRoot": "/workspaces/fabric-as-code-sdd"
+  },
+  "workflow": {
+    "phases_enabled": true,
+    "planning_enabled": true,
+    "verification_enabled": true,
+    "execution_enabled": true,
+    "shipping_enabled": true,
+    "code_review_enabled": true,
+    "plan_review_convergence": false,
+    "mempalace_enabled": false
+  },
+  "gsd": {
+    "planning_directory": ".planning",
+    "phase_prefix": "PHASE_",
+    "use_subagents": false,
+    "auto_commit": true,
+    "commit_prefix": "[GSD]"
+  },
+  "validation": {
+    "script_path": "scripts/sdd/validate_spec.py",
+    "item_root": "fabric-src",
+    "required_files": [
+      "specs/001-ventas-contoso/spec.md",
+      "specs/001-ventas-contoso/solution.yml",
+      "docs/gsd/STATE.md",
+      "docs/gsd/PLAN.md",
+      "docs/gsd/CONTEXT.md",
+      "deployment.parameters.json"
+    ]
+  },
+  "deployment": {
+    "script_path": "scripts/sdd/deploy.py",
+    "dry_run_mode": true,
+    "parameters_file": "fabric-src/parameter.yml"
+  },
+  "artifacts": {
+    "fabric_items": [
+      "lakehouse_fabricgsd_dev_001.Lakehouse",
+      "nb_fabricgsd_dev_weu_001.Notebook"
+    ],
+    "data_path": "data/raw",
+    "runbook_path": "docs/demo/RUNBOOK.md"
+  }
+}
