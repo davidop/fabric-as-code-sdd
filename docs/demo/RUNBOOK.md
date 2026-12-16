@@ -11,11 +11,26 @@ Los pasos 1, 2, 3A, 4A, 5A y 6 funcionan **sin tenant**. Los pasos 3B, 4B y 5B l
 - [ ] Si el repositorio se descargó como ZIP: `Get-ChildItem scripts -Recurse -Filter *.ps1 | Unblock-File`. Sin esto, Windows bloquea los scripts.
 - [ ] `./scripts/demo/00-prereqs.ps1` sin avisos.
 - [ ] `./scripts/demo/01-spec-to-deploy.ps1` termina bien.
-- [ ] Capacidad de Fabric reanudada.
-- [ ] `az login` y `fab auth login` con la identidad de la demo.
+- [ ] Capacidad de Fabric activa. Si es una trial, comprobar los días que le quedan.
+- [ ] `az login` con la identidad de la demo y después `fab auth login --azure-cli`, que reutiliza esa sesión. Comprobar la cuenta con `az account show`.
 - [ ] Pasos 3B, 4B y 5B ejecutados una vez. El primer arranque de Spark es lento.
 - [ ] Pestañas abiertas: VS Code, el workspace `ws-fabricsdd-test` y el último run de `validate`.
 - [ ] Árbol de Git limpio, para poder deshacer el paso 6.
+
+## Tiempos
+
+Medidos el 17 de diciembre de 2026 en una trial F4, una o dos veces cada uno. Sirven para planificar, no como garantía.
+
+| Paso | Tiempo | Qué esperar |
+|---|---|---|
+| 2, 3A, 4A, 5A y 6 (sin tenant) | 1 s por comando | Respuesta inmediata |
+| 3B. `terraform plan` | 11 s | |
+| 3B. `terraform apply` | 15 s | Crear los dos workspaces. Si ya existen, el plan dice `No changes`. |
+| 4B. `deploy.py` | 36 s | En un workspace vacío. Crear el Lakehouse se lleva 15 s. |
+| 5B. `smoke_test.py` | 2 min 15 s | El notebook tarda 1 min 10 s, **sin nada nuevo en pantalla** |
+| `deploy-test` en GitHub Actions | 2 min 15 s | Desde la aprobación, con los artefactos ya publicados antes |
+
+Hacer 3B, 4B y 5B en directo son unos 3 min 20 s de espera. Lanzar `deploy-test` son unos 3 min, contando la aprobación.
 
 ---
 
@@ -103,6 +118,10 @@ python scripts/sdd/smoke_test.py --environment test
 
 > "Desplegar no es terminar. Terminar es que el notebook se ejecuta y las tablas existen."
 
+Durante el minuto largo del notebook, enseñar su código: los `assert` del final son los criterios de aceptación de la especificación.
+
+**Resultado:** `Smoke test: OK`. En las tablas, 4.070 € de ingresos y 2.086 € de margen, como en la presentación.
+
 ## 6. Un cambio guiado por la especificación
 
 El momento clave. Negocio pide producción.
@@ -149,8 +168,8 @@ git restore specs fabric-src
 |---|---|
 | Red o tenant | Seguir con los pasos A y el 6. La historia se sostiene sin Fabric. |
 | `terraform apply` | Enseñar el plan y el workspace creado antes de la sesión. |
-| `deploy.py` | Enseñar el ensayo y el último run de `deploy-test`. |
-| El notebook tarda | Enseñar la ejecución anterior en el workspace. |
+| `deploy.py` | Enseñar el ensayo y el último run de `deploy-test` con publicación real. |
+| El notebook pasa de 2 min | Enseñar la ejecución anterior en el workspace. |
 
 ## Problemas habituales
 
