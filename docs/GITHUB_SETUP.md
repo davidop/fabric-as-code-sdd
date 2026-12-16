@@ -32,5 +32,6 @@ Para producción, sustituye el secreto de cliente por credenciales federadas (OI
 |---|---|---|
 | `validate` | En cada PR y en `main` | Especificación, tests, ensayo del despliegue y `terraform test` |
 | `deploy-test` | Manual | Publica en `test` con `fabric-cicd` y comprueba con Fabric CLI. Por defecto solo ensaya. |
+| `pages` | Al cambiar `slides/` en `main`, o manual | Publica la presentación en HTML en GitHub Pages. Requiere **Settings → Pages → Source: GitHub Actions**. |
 
 Protege `main` para que exija un PR y los dos jobs de `validate`.

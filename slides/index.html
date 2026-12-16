@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fabric as Code: de la especificación al despliegue con SDD</title>
+<meta name="description" content="Presentación de David Oliva y Jorge Fernández Sánchez en Fabric Christmas Presents 2026: Spec-Driven Development en Microsoft Fabric con Terraform, fabric-cicd y Fabric CLI.">
+<meta property="og:title" content="Fabric as Code: de la especificación al despliegue con SDD">
+<meta property="og:description" content="Menos ClickOps, más especificaciones, código y automatización. Fabric Christmas Presents 2026.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://davidop.github.io/fabric-as-code-sdd/">
+<meta property="og:image" content="https://raw.githubusercontent.com/davidop/fabric-as-code-sdd/main/assets/banners/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b3b29">
+<link rel="icon" href="assets/fuge.webp">
+<link rel="stylesheet" href="vendor/reveal/reset.css">
+<link rel="stylesheet" href="vendor/reveal/reveal.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<nav id="garland" aria-label="Diapositivas"></nav>
+<div class="reveal"><div class="slides">
+
+<!-- 1 -->
+<section id="portada" class="hero dark" data-background-color="#0b3b29">
+<div><div class="event"><img src="assets/fuge.webp" alt="Fabric User Group ESP"><span>Fabric Christmas Presents 2026<br>Fabric User Group ESP</span></div>
+<h1>Fabric as Code:<br>de la especificación<br>al despliegue con SDD</h1>
+<p class="who">David Oliva y Jorge Fernández Sánchez</p>
+<p class="hint">Avanza con <kbd>→</kbd> o deslizando. <kbd>O</kbd> muestra todas las diapositivas.</p></div>
+<svg class="gift" viewBox="0 0 600 600" role="img" aria-label="De un regalo sale la especificación, solution.yml, con los entornos y los ítems marcados como correctos">
+<defs><linearGradient id="r" x2="1" y2="1"><stop stop-color="#e5242c"/><stop offset="1" stop-color="#b3141b"/></linearGradient><clipPath id="above"><rect x="-100" y="-200" width="800" height="640"/></clipPath></defs>
+<path d="M112 404H468V444H112Z" fill="#7d0c12"/>
+<g clip-path="url(#above)"><g class="sheet"><path d="M142 60H394L438 104V480H142Z" fill="#fff"/><path d="M394 60L438 104H394Z" fill="#b9cdc2"/>
+<text x="168" y="104" fill="#0e5a3e">solution.yml</text><path d="M168 120H412" stroke="#dcebe3" stroke-width="2"/>
+<g fill="#132a20"><text x="168" y="158" fill="#b3141b">environments:</text><text x="194" y="190">dev:</text><text x="194" y="222">test:</text>
+<text x="168" y="264" fill="#b3141b">items:</text><text x="194" y="296">- Lakehouse</text><text x="194" y="328">- Notebook</text><text x="168" y="370" fill="#b3141b">verify:</text></g>
+<path class="tick" style="--n:0" d="M386 182 l7 8 l14 -17"/><path class="tick" style="--n:1" d="M386 214 l7 8 l14 -17"/><path class="tick" style="--n:2" d="M386 288 l7 8 l14 -17"/><path class="tick" style="--n:3" d="M386 320 l7 8 l14 -17"/></g></g>
+<path d="M112 438H468V584Q468 596 456 596H124Q112 596 112 584Z" fill="#c9171f"/><rect x="264" y="438" width="52" height="158" fill="#f4c430"/>
+<g class="lid"><rect x="92" y="384" width="396" height="50" rx="8" fill="#e5242c"/><rect x="264" y="384" width="52" height="50" fill="#f4c430"/>
+<g fill="#f4c430" stroke="#b98a0c" stroke-width="2"><path d="M290 384Q216 318 202 358Q196 396 290 384Z"/><path d="M290 384Q364 318 378 358Q384 396 290 384Z"/><circle cx="290" cy="380" r="15"/></g></g></svg>
+<aside class="notes">
+<p>Bienvenida. Esta sesión responde a una pregunta: ¿y si construir y desplegar en Fabric empezara por escribir qué necesitamos, y no por abrir el portal?</p>
+<p>Al terminar habréis visto el ciclo completo, de los requisitos al despliegue comprobado.</p>
+</aside>
+</section>
+
+<!-- 2 -->
+<section id="quienes" >
+<h2>Quiénes somos</h2>
+<div class="people"><figure><span><img src="assets/david-oliva.webp" alt="Retrato de David Oliva"></span>David Oliva</figure>
+<figure><span><img src="assets/jorge-fernandez.webp" alt="Retrato de Jorge Fernández Sánchez"></span>Jorge Fernández Sánchez</figure></div>
+<p class="repo">Todo el código: <a href="https://github.com/davidop/fabric-as-code-sdd"><b>github.com/davidop/fabric-as-code-sdd</b></a></p>
+<aside class="notes">
+<p>Presentación breve de cada uno. Contad qué os llevó a dejar de configurar entornos a mano.</p>
+<p>El repositorio es público: todo lo que se ve en la demo está ahí.</p>
+</aside>
+</section>
+
+<!-- 3 -->
+<section id="agenda" >
+<h2>Agenda</h2>
+<div class="agenda">
+<div><svg style="--i:0" viewBox="0 0 84 210" aria-hidden="true"><path d="M42 0V92" stroke="#7d9a8c" stroke-width="2"/><rect x="31" y="90" width="22" height="20" rx="3" fill="#5a7367"/><path d="M42 106C70 112 78 140 70 164C64 184 52 200 42 206C32 200 20 184 14 164C6 140 14 112 42 106Z" fill="#d91c24"/><path d="M28 128Q22 140 26 156" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="5" stroke-linecap="round"/></svg><h3>Especificar</h3><p class="soft">Qué es SDD y qué cambia cuando trabaja un agente</p></div>
+<div><svg style="--i:1" viewBox="0 0 84 210" aria-hidden="true"><path d="M42 0V92" stroke="#7d9a8c" stroke-width="2"/><rect x="31" y="90" width="22" height="20" rx="3" fill="#5a7367"/><path d="M42 106C70 112 78 140 70 164C64 184 52 200 42 206C32 200 20 184 14 164C6 140 14 112 42 106Z" fill="#0e5a3e"/><path d="M28 128Q22 140 26 156" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="5" stroke-linecap="round"/></svg><h3>Automatizar</h3><p class="soft">Terraform, fabric-cicd y Fabric CLI: quién hace qué</p></div>
+<div><svg style="--i:2" viewBox="0 0 84 210" aria-hidden="true"><path d="M42 0V92" stroke="#7d9a8c" stroke-width="2"/><rect x="31" y="90" width="22" height="20" rx="3" fill="#5a7367"/><path d="M42 106C70 112 78 140 70 164C64 184 52 200 42 206C32 200 20 184 14 164C6 140 14 112 42 106Z" fill="#f4c430"/><path d="M28 128Q22 140 26 156" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="5" stroke-linecap="round"/></svg><h3>Demo</h3><p class="soft">De los requisitos a un despliegue comprobado</p></div>
+<div><svg style="--i:3" viewBox="0 0 84 210" aria-hidden="true"><path d="M42 0V92" stroke="#7d9a8c" stroke-width="2"/><rect x="31" y="90" width="22" height="20" rx="3" fill="#5a7367"/><path d="M42 106C70 112 78 140 70 164C64 184 52 200 42 206C32 200 20 184 14 164C6 140 14 112 42 106Z" fill="#132a20"/><path d="M28 128Q22 140 26 156" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="5" stroke-linecap="round"/></svg><h3>En tu equipo</h3><p class="soft">Límites, gobierno y por dónde empezar</p></div>
+</div>
+<aside class="notes">
+<p>Cuatro bloques. Los dos primeros dan el método y las herramientas; el tercero es la demo, que ocupa la mayor parte; el cuarto es lo que hay que saber antes de llevarlo a un equipo.</p>
+</aside>
+</section>
+
+<!-- 4 -->
+<section id="especificar" class="block" data-background-color="#c9151d" style="color:#fff">
+<h2>Especificar</h2>
+<p>Primero se escribe qué se necesita y cómo se sabrá que está bien.</p>
+<aside class="notes">
+<p>Paso al primer bloque: el problema y el método.</p>
+</aside>
+</section>
+
+<!-- 5 -->
+<section id="clickops" data-steps="4">
+<h2>Lo que se monta a clics no se puede repetir</h2>
+<div class="versus"><div class="head"></div><div class="head">Manda el portal</div><div class="head" style="color:var(--fir)">Manda la especificación</div>
+<div class="theme">Cambios</div><div class="old" data-at="1"><i>Nadie sabe quién ni por qué</i></div><div class="new" data-at="1">Requisito, PR y commit</div>
+<div class="theme">Entornos</div><div class="old" data-at="2"><i>Cada uno acaba siendo distinto</i></div><div class="new" data-at="2">Mismo código, otros valores</div>
+<div class="theme">Revisión</div><div class="old" data-at="3"><i>Se descubre cuando falla</i></div><div class="new" data-at="3">Antes de desplegar</div>
+<div class="theme">Conocimiento</div><div class="old" data-at="4"><i>En la cabeza de una persona</i></div><div class="new" data-at="4">En el repositorio</div>
+</div>
+<aside class="notes">
+<p>Pregunta al público: ¿quién sabría recrear hoy su workspace de producción desde cero?</p>
+<p>El portal es estupendo para explorar. El problema empieza cuando es la única fuente de verdad: no hay historial, no hay revisión y cada entorno acaba siendo distinto.</p>
+<p>Con SDD el punto de partida es un texto que se revisa, y todo lo demás se deriva de él.</p>
+</aside>
+</section>
+
+<!-- 6 -->
+<section id="ciclo" data-steps="3">
+<h2>Con SDD, todo lo demás se deriva de la especificación</h2>
+<svg class="cycle" viewBox="0 0 1136 400" role="img" aria-label="Cinco pasos: requisitos, especificación, implementación, revisión y despliegue. Si la comprobación falla, se corrige la especificación.">
+<path d="M96 60H1040" stroke="#b9cdc2" stroke-width="4"/><path class="draw" data-at="1" pathLength="1" d="M96 60H1040" stroke="#0e5a3e" stroke-width="6" fill="none"/>
+<g class="st" data-at="1" style="--i:0"><circle cx="96" cy="60" r="34"/><text class="num" x="96" y="69">1</text><text class="t" x="96" y="158">Requisitos</text><text x="96" y="188">Qué duele</text><text x="96" y="214">y a quién</text></g>
+<g class="st" data-at="1" style="--i:1"><path d="M288 4H354L376 26V118H288Z" fill="#f4c430"/><path d="M354 4L376 26H354Z" fill="#b98a0c"/><path d="M306 44H354M306 64H358M306 84H340" stroke="#132a20" stroke-width="5"/><text class="t" x="332" y="158">Especificación</text><text x="332" y="188">Criterios que se</text><text x="332" y="214">pueden comprobar</text></g>
+<g class="st" data-at="1" style="--i:2"><circle cx="568" cy="60" r="34"/><text class="num" x="568" y="69">3</text><text class="t" x="568" y="158">Implementación</text><text x="568" y="188">Un agente propone</text><text x="568" y="214">los cambios</text></g>
+<g class="st" data-at="1" style="--i:3"><circle cx="804" cy="60" r="34"/><text class="num" x="804" y="69">4</text><text class="t" x="804" y="158">Revisión</text><text x="804" y="188">PR y puerta</text><text x="804" y="214">de validación</text></g>
+<g class="st" data-at="1" style="--i:4"><circle cx="1040" cy="60" r="34"/><text class="num" x="1040" y="69">5</text><text class="t" x="1040" y="158">Despliegue</text><text x="1040" y="188">Publicar</text><text x="1040" y="214">y comprobar</text></g>
+<path class="draw" data-at="2" pathLength="1" d="M1040 236V300H332V250" stroke="#d91c24" stroke-width="5" fill="none"/><path class="in" data-at="2" d="M318 256L332 234L346 256Z" fill="#d91c24"/><text class="in" data-at="2" x="686" y="336" style="fill:#d91c24;font-weight:700;font-size:23px">Si la comprobación falla, se corrige la especificación</text></svg>
+<p class="punch in" data-at="3">Una especificación útil no describe el código: dice cuándo está bien.</p>
+<aside class="notes">
+<p>SDD no es más documentación. Es cambiar el orden: la especificación va antes que el código y sirve para comprobarlo.</p>
+<p>Recorred los cinco pasos de izquierda a derecha. Insistid en la flecha de vuelta: si algo falla al comprobar, se corrige la especificación, no solo el código.</p>
+</aside>
+</section>
+
+<!-- 7 -->
+<section id="lectores" data-steps="3">
+<h2>Una especificación, dos lectores</h2>
+<div class="two readers"><div><p class="lead"><b>Personas y agentes</b> leen <code>spec.md</code></p>
+<div class="req" data-at="1"><span class="id">RF-03</span><h3>Calcular ingresos, coste y margen</h3><p class="soft">Margen = Ingresos − Coste. Un producto sin coste conocido detiene la ejecución.</p></div>
+<div class="req" data-at="2"><span class="id">RNF-02</span><h3>Sin secretos ni IDs de entorno</h3><p class="soft">La puerta rechaza cualquier GUID ajeno al repositorio.</p></div>
+<div class="req" data-at="3"><span class="id">RNF-05</span><h3>Un despliegue se comprueba</h3><p class="soft">El notebook se ejecuta y las tablas existen.</p></div></div>
+<div><p class="lead"><b>Las herramientas</b> leen <code>solution.yml</code></p>
+<div class="sheet-doc"><pre><span class="ln key">environments:</span><span class="ln">  dev:</span><span class="ln" data-at="2">    workspace: ws-fabricsdd-dev</span><span class="ln">  test:</span><span class="ln" data-at="2">    workspace: ws-fabricsdd-test</span><span class="ln"> </span><span class="ln key">items:</span><span class="ln">  - name: nb_fabricgsd_dev_weu_001</span><span class="ln">    type: Notebook</span><span class="ln" data-at="1">    requirements: [RF-02, RF-03, RF-04]</span><span class="ln"> </span><span class="ln key" data-at="3">verify:</span><span class="ln" data-at="3">  tables: [Tables/dbo/silver_sales, ...]</span></pre></div></div></div>
+<aside class="notes">
+<p>A la izquierda, lo que leen las personas y el agente. El criterio de aceptación de RF-03 es una fórmula, no un deseo.</p>
+<p>A la derecha, la misma especificación para las herramientas. Terraform, fabric-cicd y Fabric CLI leen este archivo. No hay nombres repetidos en ningún otro sitio.</p>
+</aside>
+</section>
+
+<!-- 8 -->
+<section id="agente" data-steps="4">
+<h2>El agente propone y la especificación decide</h2>
+<div class="method">
+<div class="dim" data-at="0" style="--c:#d91c24"><h3>Especificar</h3><code>/gsd-spec-phase</code><p class="soft">Aclara qué se entrega y qué queda fuera</p></div>
+<div class="dim" data-at="1" style="--c:#f4c430"><h3>Planificar</h3><code>/gsd-plan-phase</code><p class="soft">Divide el trabajo y revisa el plan</p></div>
+<div class="dim" data-at="2" style="--c:#2f9d70"><h3>Ejecutar</h3><code>/gsd-execute-phase</code><p class="soft">Implementa por tareas, con commits pequeños</p></div>
+<div class="dim" data-at="3" style="--c:#132a20"><h3>Verificar</h3><code>/gsd-verify-work</code><p class="soft">Compara el resultado con la intención</p></div>
+</div>
+<p class="rules in" data-at="4"><b>Reglas que el agente no puede saltarse:</b> leer la especificación antes de tocar código, no inventar esquemas de Fabric, no escribir IDs ni secretos y no terminar hasta que pase la validación.</p>
+<aside class="notes">
+<p>Un agente sin contexto improvisa, y en Fabric eso significa esquemas inventados.</p>
+<p>Usamos GSD para darle un proceso. Cada comando deja un archivo en el repositorio que se puede revisar. El método funciona igual con otra herramienta: lo importante es que exista la especificación.</p>
+<p>La última columna es la que suele faltar: alguien comprueba contra la intención, no contra el código.</p>
+</aside>
+</section>
+
+<!-- 9 -->
+<section id="automatizar" class="block" data-background-color="#0e5a3e" style="color:#fff">
+<h2>Automatizar</h2>
+<p>Tres herramientas, y ninguna hace el trabajo de otra.</p>
+<aside class="notes">
+<p>Ya tenemos la especificación. ¿Quién la ejecuta?</p>
+</aside>
+</section>
+
+<!-- 10 -->
+<section id="duenos" data-steps="3">
+<h2>Cada recurso tiene un solo dueño</h2>
+<div class="owners"><svg viewBox="0 0 500 450" role="img" aria-label="Terraform crea el workspace, fabric-cicd coloca dentro el Lakehouse y el notebook, y Fabric CLI los comprueba">
+<g class="ground" data-at="1"><rect x="10" y="50" width="480" height="350" rx="14" fill="#fff" stroke="#844fba" stroke-width="4"/><image href="assets/icons/fabric.svg" x="30" y="66" width="30" height="30"/><text x="72" y="89" style="font:700 22px Gabarito">ws-fabricsdd-test</text>
+<path d="M34 346H466" stroke="#b9cdc2" stroke-width="2"/><text x="34" y="378">Capacidad asignada</text><text x="466" y="378" text-anchor="end">Permisos</text></g>
+<g class="drop " data-at="2"><rect x="40" y="140" width="190" height="170" rx="12" fill="#dcebe3"/><image href="assets/icons/lakehouse.svg" x="100" y="162" width="70" height="70"/><text x="135" y="278" text-anchor="middle" style="font:700 23px Gabarito">Lakehouse</text></g>
+<path class="tick " data-at="3" d="M190 160 l8 10 l18 -22"/>
+<g class="drop late" data-at="2"><rect x="270" y="140" width="190" height="170" rx="12" fill="#dcebe3"/><image href="assets/icons/notebook.svg" x="330" y="162" width="70" height="70"/><text x="365" y="278" text-anchor="middle" style="font:700 23px Gabarito">Notebook</text></g>
+<path class="tick late" data-at="3" d="M420 160 l8 10 l18 -22"/>
+</svg>
+<div><ul>
+<li class="dim" data-at="1"><img src="assets/icons/terraform.svg" alt=""><h3>Terraform pone el terreno</h3><p>Workspaces, capacidad y permisos. <em>Cambia pocas veces.</em></p></li>
+<li class="dim" data-at="2"><img src="assets/icons/python.svg" alt=""><h3>fabric-cicd coloca los artefactos</h3><p>Lakehouse, notebook y los valores de cada entorno. <em>Cambia en cada release.</em></p></li>
+<li class="dim" data-at="3"><img src="assets/icons/terminal.svg" alt=""><h3>Fabric CLI hace las operaciones</h3><p>Carga datos, ejecuta el notebook y comprueba. <em>Después de cada despliegue.</em></p></li></ul>
+<p class="aside">Git guarda cada cambio y GitHub Actions valida, publica y comprueba. <b>Terraform se aplica antes.</b></p></div></div>
+<aside class="notes">
+<p>Si dos herramientas gestionan el mismo recurso, cada ejecución deshace la anterior.</p>
+<p>Este reparto es el que recomienda la documentación de Microsoft: Terraform al arrancar el proyecto, fabric-cicd para los releases y Fabric CLI para los trabajos posteriores.</p>
+<p>Referencia: learn.microsoft.com/fabric/fundamentals/understand-best-practices-fabric-cicd</p>
+</aside>
+</section>
+
+<!-- 11 -->
+<section id="terraform" data-steps="3">
+<h2>Terraform lee los entornos de la especificación</h2>
+<div class="two tf"><div class="term"><p class="name">infra/terraform/main.tf (extracto)</p>
+<pre><span class="ln">locals {</span><span class="ln" data-at="1">  spec = <span class="hl">yamldecode</span>(file(".../solution.yml"))</span><span class="ln">}</span><span class="ln"> </span><span class="ln">resource "fabric_workspace" "env" {</span><span class="ln" data-at="1">  for_each     = <span class="hl">local.spec.environments</span></span><span class="ln"> </span><span class="ln">  display_name = each.value.workspace</span><span class="ln" data-at="2">  capacity_id  = data.fabric_capacity.this.id</span><span class="ln">}</span></pre></div>
+<ul class="points"><li class="dim" data-at="1"><h3>Un entorno más, un workspace más</h3><p>Sin tocar el código de Terraform</p></li>
+<li class="dim" data-at="2"><h3>Capacidad comprobada</h3><p>Si está en pausa, el plan falla antes de empezar</p></li>
+<li class="dim" data-at="3"><h3>Se prueba sin tenant</h3><p><code>terraform test</code> con un proveedor simulado</p></li></ul></div>
+<aside class="notes">
+<p>La línea importante es yamldecode: Terraform no sabe cuántos entornos hay, se lo dice la especificación.</p>
+<p>No hay credenciales en el código. En local usa la sesión de Azure CLI; en automatización, variables de entorno.</p>
+<p>terraform test funciona con un proveedor simulado: se puede comprobar la infraestructura en un PR sin tocar el tenant.</p>
+</aside>
+</section>
+
+<!-- 12 -->
+<section id="valores" data-steps="4">
+<h2>El mismo notebook, con los valores de cada entorno</h2>
+<div class="swap"><div class="head">Valor</div><div class="head">En Git</div><div class="head"></div><div class="head">Publicado en test</div>
+<div><b>Lakehouse</b><small>Automático</small></div><div class="from">logicalId del repositorio</div><div aria-hidden="true"><svg viewBox="0 0 90 20"><path class="draw" data-at="1" pathLength="1" d="M0 10H84M74 2L86 10L74 18" fill="none" stroke="#d91c24" stroke-width="4"/></svg></div><div class="to" data-at="1" data-effect="scramble">ID real del Lakehouse de test</div>
+<div><b>Workspace</b><small>Automático</small></div><div class="from mono">00000000-0000-…</div><div aria-hidden="true"><svg viewBox="0 0 90 20"><path class="draw" data-at="2" pathLength="1" d="M0 10H84M74 2L86 10L74 18" fill="none" stroke="#d91c24" stroke-width="4"/></svg></div><div class="to" data-at="2" data-effect="scramble">ID real del workspace de test</div>
+<div><b>Entorno</b><small>Regla de parameter.yml</small></div><div class="from mono">ENVIRONMENT = "dev"</div><div aria-hidden="true"><svg viewBox="0 0 90 20"><path class="draw" data-at="3" pathLength="1" d="M0 10H84M74 2L86 10L74 18" fill="none" stroke="#d91c24" stroke-width="4"/></svg></div><div class="to mono" data-at="3" data-effect="scramble">ENVIRONMENT = "test"</div>
+</div>
+<p class="punch in" data-at="4">Las definiciones no guardan el ID de ningún entorno.</p>
+<aside class="notes">
+<p>Este es el punto donde más despliegues de Fabric se rompen: el notebook de test que sigue escribiendo en el Lakehouse de dev.</p>
+<p>En Git solo hay identificadores lógicos. fabric-cicd los cambia por los reales del workspace de destino al publicar. Para lo demás está parameter.yml.</p>
+<p>También resuelve el orden: publica el Lakehouse antes que el notebook que lo usa.</p>
+</aside>
+</section>
+
+<!-- 13 -->
+<section id="puerta" data-steps="4">
+<h2>Nada llega a test sin pasar la puerta</h2>
+<div class="gate"><div><h3>En cada pull request</h3><ol>
+<li><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6"/><path class="tick" data-at="1" d="M7 17 l7 8 l12 -17"/></svg><span>Especificación, tareas y artefactos encajan</span></li>
+<li><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6"/><path class="tick" data-at="2" d="M7 17 l7 8 l12 -17"/></svg><span>Tests y <code>terraform test</code></span></li>
+<li><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6"/><path class="tick" data-at="3" d="M7 17 l7 8 l12 -17"/></svg><span>Ensayo completo del despliegue</span></li>
+</ol></div>
+<svg class="barrier" viewBox="0 0 250 290" role="img" aria-label="Una barrera que se abre cuando pasan las tres comprobaciones"><path d="M0 280H250" stroke="#b9cdc2" stroke-width="4"/><rect x="18" y="120" width="40" height="160" rx="5" fill="#0b3b29"/><circle class="lamp" data-at="4" cx="38" cy="142" r="11"/>
+<g class="arm" data-at="4"><rect x="38" y="166" width="200" height="20" rx="10" fill="#fff" stroke="#d91c24" stroke-width="3"/><path d="M76 166h26l-12 20h-26zM132 166h26l-12 20h-26zM188 166h26l-12 20h-26z" fill="#d91c24"/><circle cx="38" cy="176" r="13" fill="#f4c430"/></g></svg>
+<div><h3 class="dim" data-at="4">Al desplegar en test</h3><ol>
+<li class="dim seq" data-at="4" style="--i:0"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 16H26M18 8l9 8-9 8" fill="none" stroke="#0e5a3e" stroke-width="4"/></svg><span>Una persona aprueba</span></li>
+<li class="dim seq" data-at="4" style="--i:1"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 16H26M18 8l9 8-9 8" fill="none" stroke="#0e5a3e" stroke-width="4"/></svg><span>fabric-cicd publica los artefactos</span></li>
+<li class="dim seq" data-at="4" style="--i:2"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 16H26M18 8l9 8-9 8" fill="none" stroke="#0e5a3e" stroke-width="4"/></svg><span>Fabric CLI ejecuta y comprueba</span></li>
+</ol></div></div>
+<p class="rules in" data-at="4"><b>Cada paso se puede ensayar sin tenant.</b> Un error cuesta un comentario en el PR, no una tarde en el portal.</p>
+<aside class="notes">
+<p>Dos workflows. El primero se ejecuta en cada PR y no necesita credenciales. El segundo despliega, y espera la aprobación del environment de GitHub.</p>
+<p>El último paso es el que convierte un despliegue en una entrega: si el notebook no se ejecuta o las tablas no existen, el workflow falla.</p>
+</aside>
+</section>
+
+<!-- 14 -->
+<section id="mapa" class="mapslide" data-steps="4">
+<h2>Así encaja todo: de la especificación a Fabric</h2>
+<svg class="map" viewBox="0 14 1280 690" role="img" aria-label="Un agente de IA propone cambios al repositorio de GitHub. Las definiciones de fabric-src pasan por validate_spec.py y fabric-cicd las publica en el workspace de test. solution.yml da los nombres y entornos a la puerta, a Terraform, a fabric-cicd y a Fabric CLI. Terraform crea antes los workspaces. Fabric CLI ejecuta el notebook, que escribe las tablas en el Lakehouse.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5a7367"/></marker><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#d91c24"/></marker></defs>
+<rect x="184" y="24" width="552" height="672" rx="12" fill="#fff" stroke="#b9cdc2" stroke-width="1.5"/><image href="assets/icons/github.svg" x="198" y="34" width="22" height="22"/><text class="n g" x="230" y="52">GitHub</text>
+<rect x="204" y="70" width="512" height="176" rx="10" fill="#f1f5f2"/><text class="n g" x="218" y="96">Repositorio</text>
+<rect x="204" y="298" width="512" height="382" rx="10" fill="#f1f5f2"/><image href="assets/icons/github-actions.svg" x="222" y="642" width="24" height="24"/><text class="n g" x="256" y="661">GitHub Actions</text>
+<rect x="926" y="24" width="336" height="672" rx="12" fill="#dcebe3" stroke="#7fb39b" stroke-width="1.5"/><image href="assets/icons/fabric.svg" x="940" y="34" width="22" height="22"/><text class="n g" x="970" y="52">Microsoft Fabric</text>
+<rect x="946" y="298" width="296" height="382" rx="10" fill="#fff"/><text class="n g" x="962" y="326">ws-fabricsdd-test</text>
+<g><path class="wire" d="M116 150H198" marker-end="url(#a)"/><text class="lbl" x="148" y="134">propone</text></g>
+<g class="flow" data-at="1"><path class="wire" d="M460 232V568H570" marker-end="url(#a)"/><path class="wire" d="M460 340H342V356" marker-end="url(#a)"/><path class="wire" d="M460 340H606V356" marker-end="url(#a)"/><path class="wire" d="M460 270H828V232" marker-end="url(#a)"/><text class="lbl" x="600" y="275">nombres y entornos</text></g>
+<g class="flow" data-at="2"><path class="run" d="M642 150H792" marker-end="url(#a)"/><path class="run" d="M864 150H1058" marker-end="url(#a)"/><path class="run" d="M990 150V292" marker-end="url(#a)"/><text class="lbl" x="895" y="136">crea</text></g>
+<g class="flow" data-at="3"><path class="main" d="M314 234V356" marker-end="url(#m)"/><path class="main" d="M350 392H566" marker-end="url(#m)"/><path class="main" d="M642 392H940" marker-end="url(#m)"/><text class="lbl" x="830" y="376" style="fill:#d91c24;font-weight:700">publica</text><circle class="dot" r="8"><animateMotion dur="3.2s" repeatCount="indefinite" path="M314 234V392H940"/></circle></g>
+<g class="flow" data-at="4"><path class="run" d="M642 568H1056" marker-end="url(#a)"/><path class="run" d="M1094 532V478" marker-end="url(#a)"/><text class="lbl" x="830" y="554">ejecuta y comprueba</text><text x="1106" y="511" style="text-anchor:start">escribe tablas</text></g>
+<rect class="tile" x="51" y="121" width="58" height="58" rx="10"/><image href="assets/icons/bot.svg" x="61" y="131" width="38" height="38"/><text class="n" x="80" y="201">Agente de IA</text><text x="80" y="222">guiado por GSD</text>
+<rect class="tile" x="285" y="121" width="58" height="58" rx="10"/><image href="assets/icons/folder-code.svg" x="295" y="131" width="38" height="38"/><text class="n" x="314" y="201">fabric-src</text><text x="314" y="222">definiciones</text>
+<rect class="tile" x="431" y="121" width="58" height="58" rx="10"/><image href="assets/icons/spec.svg" x="441" y="131" width="38" height="38"/><text class="n" x="460" y="201">solution.yml</text><text x="460" y="222">contrato</text>
+<rect class="tile" x="577" y="121" width="58" height="58" rx="10"/><image href="assets/icons/folder-code.svg" x="587" y="131" width="38" height="38"/><text class="n" x="606" y="201">infra/terraform</text><text x="606" y="222">infraestructura</text>
+<rect class="tile" x="799" y="121" width="58" height="58" rx="10"/><image href="assets/icons/terraform.svg" x="809" y="131" width="38" height="38"/><text class="n" x="828" y="201">Terraform</text><text x="828" y="222">se aplica antes</text>
+<rect class="tile" x="1065" y="121" width="58" height="58" rx="10"/><image href="assets/icons/fabric.svg" x="1075" y="131" width="38" height="38"/><text class="n" x="1094" y="201">ws-fabricsdd-dev</text>
+<rect class="tile" x="285" y="363" width="58" height="58" rx="10"/><image href="assets/icons/python.svg" x="295" y="373" width="38" height="38"/><text class="n" x="314" y="443">validate_spec.py</text><text x="314" y="464">puerta</text>
+<rect class="tile" x="577" y="363" width="58" height="58" rx="10"/><image href="assets/icons/python.svg" x="587" y="373" width="38" height="38"/><text class="n" x="606" y="443">fabric-cicd</text><text x="606" y="464">despliegue</text>
+<rect class="tile" x="577" y="539" width="58" height="58" rx="10"/><image href="assets/icons/terminal.svg" x="587" y="549" width="38" height="38"/><text class="n" x="606" y="619">Fabric CLI</text><text x="606" y="640">smoke test</text>
+<rect class="tile" x="1065" y="363" width="58" height="58" rx="10"/><image href="assets/icons/lakehouse.svg" x="1075" y="373" width="38" height="38"/><text class="n" x="1094" y="443">Lakehouse</text><text x="1094" y="464">silver_sales, gold_sales_metrics</text>
+<rect class="tile" x="1065" y="539" width="58" height="58" rx="10"/><image href="assets/icons/notebook.svg" x="1075" y="549" width="38" height="38"/><text class="n" x="1094" y="619">Notebook</text><text x="1094" y="640">csv, silver, gold</text>
+</svg>
+<aside class="notes">
+<p>Este es el mapa completo antes de la demo. Seguid primero la línea roja: las definiciones salen del repositorio, pasan la puerta y fabric-cicd las publica en test.</p>
+<p>Después, solution.yml: de ahí leen los nombres y entornos la puerta, Terraform, fabric-cicd y Fabric CLI.</p>
+<p>Terraform está fuera de GitHub Actions a propósito: crea los workspaces antes, con terraform apply. Los workflows solo lo validan y lo prueban con un proveedor simulado.</p>
+<p>El despliegue a test se lanza a mano. Al final, Fabric CLI sube el CSV, ejecuta el notebook y comprueba que las tablas existen en el Lakehouse.</p>
+</aside>
+</section>
+
+<!-- 15 -->
+<section id="demo" class="block" data-background-color="#f4c430" style="color:#132a20">
+<h2>Demo</h2>
+<p>Ventas de Contoso: de los requisitos a un despliegue comprobado.</p>
+<aside class="notes">
+<p>Cambio a VS Code. Tened abierto docs/demo/RUNBOOK.md.</p>
+</aside>
+</section>
+
+<!-- 16 -->
+<section id="contoso" data-steps="2">
+<h2>El caso: los márgenes de Contoso Retail</h2>
+<div class="flowline"><span class="on">CSV de ventas</span><svg viewBox="0 0 26 14" aria-hidden="true"><path d="M0 7H22M16 1l7 6-7 6" fill="none" stroke="#5a7367" stroke-width="2.5"/></svg><span class="on">Lakehouse</span><svg viewBox="0 0 26 14" aria-hidden="true"><path d="M0 7H22M16 1l7 6-7 6" fill="none" stroke="#5a7367" stroke-width="2.5"/></svg><span data-at="1">Notebook con Spark</span><svg viewBox="0 0 26 14" aria-hidden="true"><path d="M0 7H22M16 1l7 6-7 6" fill="none" stroke="#5a7367" stroke-width="2.5"/></svg><span data-at="1">Silver: margen por venta</span><svg viewBox="0 0 26 14" aria-hidden="true"><path d="M0 7H22M16 1l7 6-7 6" fill="none" stroke="#5a7367" stroke-width="2.5"/></svg><span data-at="2">Gold: por región y producto</span></div>
+<div class="case"><table><thead><tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Ingresos</th><th>Margen</th></tr></thead><tbody>
+<tr><td>Laptop</td><td>2</td><td>950 €</td><td class="in" data-at="1">1.900 €</td><td class="in" data-at="1">900 €</td></tr>
+<tr><td>Monitor</td><td>4</td><td>220 €</td><td class="in" data-at="1">880 €</td><td class="in" data-at="1">480 €</td></tr>
+<tr><td>Keyboard</td><td>10</td><td>45 €</td><td class="in" data-at="1">450 €</td><td class="in" data-at="1">250 €</td></tr>
+<tr><td>Mouse</td><td>12</td><td>25 €</td><td class="in" data-at="1">300 €</td><td class="in" data-at="1">156 €</td></tr>
+<tr><td>Docking Station</td><td>3</td><td>180 €</td><td class="in" data-at="1">540 €</td><td class="in" data-at="1">300 €</td></tr>
+</tbody><tfoot><tr class="in" data-at="2"><td colspan="3">Total</td><td data-at="2" data-effect="count">4.070 €</td><td data-at="2" data-effect="count">2.086 €</td></tr></tfoot></table>
+<div><h3>Lo que pide la especificación</h3><ul class="checks">
+<li><svg viewBox="0 0 32 32" aria-hidden="true"><path class="tick" d="M4 17 l8 9 l16 -20"/></svg><span>Tantas filas en silver como en el CSV</span></li>
+<li><svg viewBox="0 0 32 32" aria-hidden="true"><path class="tick" d="M4 17 l8 9 l16 -20"/></svg><span>Si falta el coste de un producto, la ejecución se detiene</span></li>
+<li><svg viewBox="0 0 32 32" aria-hidden="true"><path class="tick" d="M4 17 l8 9 l16 -20"/></svg><span>Margen de gold calculado sobre el total, no como media</span></li>
+<li><svg viewBox="0 0 32 32" aria-hidden="true"><path class="tick" d="M4 17 l8 9 l16 -20"/></svg><span>Repetible en dev y en test, sin abrir el portal</span></li>
+</ul></div></div>
+<aside class="notes">
+<p>Un caso pequeño a propósito: lo que interesa es el ciclo, no el modelo de datos.</p>
+<p>Contoso recibe un CSV, calcula los márgenes a mano y nadie recuerda cómo se montó el workspace.</p>
+<p>Los números de la derecha salen de ejecutar el notebook con los datos de ejemplo.</p>
+</aside>
+</section>
+
+<!-- 17 -->
+<section id="comandos" data-steps="3">
+<h2>Cuatro comandos, de la especificación a las tablas</h2>
+<div class="cmds"><ol>
+<li class="dim" data-at="0"><h3>Validar</h3><p>¿El repositorio cumple la especificación?</p></li>
+<li class="dim" data-at="1"><h3>Crear</h3><p>Un workspace por entorno, con su capacidad y permisos</p></li>
+<li class="dim" data-at="2"><h3>Publicar</h3><p>Lakehouse y notebook, con los valores de test</p></li>
+<li class="dim" data-at="3"><h3>Comprobar</h3><p>Sube datos, ejecuta el notebook y busca las tablas</p></li>
+</ol><div class="term"><pre><span class="cmd in" data-at="0"><span class="prompt">&gt; </span><span data-at="0" data-effect="type">python scripts/sdd/validate_spec.py</span></span><span class="cmd in" data-at="1"><span class="prompt">&gt; </span><span data-at="1" data-effect="type">terraform apply demo.tfplan</span></span><span class="cmd in" data-at="2"><span class="prompt">&gt; </span><span data-at="2" data-effect="type">python scripts/sdd/deploy.py --environment test</span></span><span class="cmd in" data-at="3"><span class="prompt">&gt; </span><span data-at="3" data-effect="type">python scripts/sdd/smoke_test.py --environment test</span></span></pre></div></div>
+<aside class="notes">
+<p>Esta diapositiva es el mapa de la demo y también el plan B: si falla la red, los comandos 1, 3 y 4 tienen --dry-run y la infraestructura se comprueba con terraform test.</p>
+<p>El orden importa: primero se valida, después se crea el terreno, luego se publican los artefactos y al final se comprueba.</p>
+</aside>
+</section>
+
+<!-- 18 -->
+<section id="produccion" data-steps="4">
+<h2>Negocio pide producción: cambia la especificación</h2>
+<div class="prod"><div><h3>Dos líneas en la especificación</h3><div class="sheet-doc"><p class="name">solution.yml</p><pre>environments:
+  dev:
+    workspace: ws-fabricsdd-dev
+  test:
+    workspace: ws-fabricsdd-test
+<span class="add" data-at="1">  prod:
+    workspace: ws-fabricsdd-prod</span></pre></div></div>
+<div class="in err" data-at="2"><h3>La puerta dice qué falta</h3><div class="term"><p class="name">validate_spec.py</p><pre><span class="bad">[ERROR]</span> Parámetros para
+todos los entornos
+
+parameter.yml: la regla
+ENVIRONMENT <span class="bad">no cubre prod</span></pre></div></div>
+<div class="in" data-at="3"><h3>Se corrige y todo encaja</h3><div class="term"><p class="name">terraform test -verbose</p><pre>ws-fabricsdd-dev
+ws-fabricsdd-test
+<span class="hl">ws-fabricsdd-prod</span>
+
+<b>Plan: 3 to add</b>, 0 to change</pre></div></div></div>
+<p class="punch in" data-at="4">No hubo que tocar Terraform ni Python</p>
+<aside class="notes">
+<p>El momento clave de la demo. Hacedlo en directo.</p>
+<p>1. Añadid prod en solution.yml.</p>
+<p>2. Pasad la puerta: falla, porque parameter.yml no cubre prod. Nadie tuvo que acordarse.</p>
+<p>3. Añadid el valor y repetid: ahora pasa, y Terraform planifica tres workspaces sin haber tocado su código.</p>
+<p>Al terminar: git restore specs fabric-src</p>
+</aside>
+</section>
+
+<!-- 19 -->
+<section id="equipo" class="block" data-background-color="#0b3b29" style="color:#fff">
+<h2>En tu equipo</h2>
+<p>Lo que conviene saber antes de llevarlo a producción.</p>
+<aside class="notes">
+<p>Último bloque: límites y por dónde empezar.</p>
+</aside>
+</section>
+
+<!-- 20 -->
+<section id="prudencia" >
+<h2>Dónde hay que ser prudentes</h2>
+<div class="care">
+<div><h3>No todos los ítems están al mismo nivel</h3><p>El soporte de Git y de las API varía según el tipo. Compruébalo antes de fijar el alcance.</p></div>
+<div><h3>El estado de Terraform es delicado</h3><p>En local basta para una demo. Un equipo necesita un backend remoto con bloqueo.</p></div>
+<div><h3>El agente no aprueba</h3><p>Genera propuestas. La revisión y los permisos siguen siendo de personas.</p></div>
+<div><h3>Los secretos caducan y se filtran</h3><p>En producción, credenciales federadas (OIDC) en lugar de un secreto de cliente.</p></div>
+</div>
+<aside class="notes">
+<p>No vendemos magia. El patrón es sólido, pero estos cuatro puntos hay que mirarlos en cada proyecto.</p>
+<p>El soporte varía por tipo de ítem: consultad la documentación antes de prometer un alcance.</p>
+<p>Sobre los borrados: en el repositorio, fabric-cicd solo elimina ítems huérfanos si se pide con --prune.</p>
+</aside>
+</section>
+
+<!-- 21 -->
+<section id="cierre" data-steps="4">
+<h2>Menos ClickOps, más especificaciones</h2>
+<div class="two ideas"><ul class="points"><li><h3>La especificación es ejecutable</h3><p>Si el repositorio no la cumple, la validación falla.</p></li>
+<li><h3>Cada herramienta tiene su sitio</h3><p>Terraform, fabric-cicd y Fabric CLI no se pisan.</p></li>
+<li><h3>El agente acelera; el proceso protege</h3><p>Sin criterios de aceptación no hay nada que verificar.</p></li>
+<li><p>Código, guion y referencias:<br><a href="https://github.com/davidop/fabric-as-code-sdd"><b>github.com/davidop/fabric-as-code-sdd</b></a></p></li></ul>
+<div class="todo"><h3>Para el lunes</h3><ol>
+<li><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6"/><path class="tick" data-at="1" d="M7 17 l7 8 l12 -17"/></svg><span>Elige un workspace pequeño</span></li>
+<li><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6"/><path class="tick" data-at="2" d="M7 17 l7 8 l12 -17"/></svg><span>Escribe tres requisitos con su criterio de aceptación</span></li>
+<li><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6"/><path class="tick" data-at="3" d="M7 17 l7 8 l12 -17"/></svg><span>Automatiza primero la comprobación</span></li>
+<li><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6"/><path class="tick" data-at="4" d="M7 17 l7 8 l12 -17"/></svg><span>Después, automatiza el despliegue</span></li>
+</ol></div></div>
+<aside class="notes">
+<p>Tres ideas y una tarea.</p>
+<p>La tarea para el lunes: elegid un workspace pequeño, escribid tres requisitos con su criterio de aceptación y automatizad solo la comprobación. El resto llega después.</p>
+</aside>
+</section>
+
+<!-- 22 -->
+<section id="gracias" class="hero dark thanks" data-background-color="#0b3b29">
+<div><div class="event"><img src="assets/fuge.webp" alt="Fabric User Group ESP"><span>Comparte tu conocimiento…<br>¡regala Fabric!</span></div>
+<h1>¡Muchas gracias!</h1>
+<p>¿Alguna pregunta?</p>
+<p>El código está en <a href="https://github.com/davidop/fabric-as-code-sdd"><b>github.com/davidop/fabric-as-code-sdd</b></a></p>
+<p class="small">Organizan Toni Ferrà, Mónica Mesa y Rafa Báguena.<br><a href="https://www.youtube.com/@FabricUserGroupESP">youtube.com/@FabricUserGroupESP</a></p></div>
+<svg class="gift" viewBox="0 0 600 600" role="img" aria-label="De un regalo sale un código QR que lleva a linktr.ee/FabricUserGroupESP">
+<defs><linearGradient id="r" x2="1" y2="1"><stop stop-color="#e5242c"/><stop offset="1" stop-color="#b3141b"/></linearGradient><clipPath id="above"><rect x="-100" y="-200" width="800" height="640"/></clipPath></defs>
+<path d="M112 404H468V444H112Z" fill="#7d0c12"/>
+<g clip-path="url(#above)"><g class="sheet"><rect x="150" y="70" width="280" height="420" rx="10" fill="#fff"/><image href="assets/qr-fuge.png" x="166" y="86" width="248" height="248"/>
+<g fill="#132a20" text-anchor="middle"><text x="290" y="362" style="font-size:19px">linktr.ee/</text><text x="290" y="387" style="font-size:19px">FabricUserGroupESP</text></g></g></g>
+<path d="M112 438H468V584Q468 596 456 596H124Q112 596 112 584Z" fill="#c9171f"/><rect x="264" y="438" width="52" height="158" fill="#f4c430"/>
+<g class="lid"><rect x="92" y="384" width="396" height="50" rx="8" fill="#e5242c"/><rect x="264" y="384" width="52" height="50" fill="#f4c430"/>
+<g fill="#f4c430" stroke="#b98a0c" stroke-width="2"><path d="M290 384Q216 318 202 358Q196 396 290 384Z"/><path d="M290 384Q364 318 378 358Q384 396 290 384Z"/><circle cx="290" cy="380" r="15"/></g></g></svg>
+<aside class="notes">
+<p>Gracias. Turno de preguntas.</p>
+<p>Si preguntan por el modelo semántico y el informe: son el siguiente incremento, con su propia especificación.</p>
+<p>Si preguntan por Bulk Import: está en scripts/fabric como alternativa, pero no aplica los parámetros por entorno.</p>
+</aside>
+</section>
+
+</div></div>
+<script src="vendor/reveal/reveal.js"></script>
+<script src="vendor/reveal/plugin/notes/notes.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>

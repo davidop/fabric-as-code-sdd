@@ -1,6 +1,7 @@
 <p align="center"><img src="assets/banners/social-preview.png" alt="Fabric as Code: de la especificación al despliegue con SDD. Menos ClickOps, más especificaciones, código y automatización. Terraform, fabric-cicd, Fabric CLI y GitHub Actions. Fabric Christmas Presents 2026, David Oliva y Jorge Fernández Sánchez" width="100%"/></p>
 <p align="center">
 <a href="https://github.com/davidop/fabric-as-code-sdd/actions/workflows/validate.yml"><img alt="Estado del workflow validate" src="https://github.com/davidop/fabric-as-code-sdd/actions/workflows/validate.yml/badge.svg"/></a>
+<a href="https://github.com/davidop/fabric-as-code-sdd/actions/workflows/pages.yml"><img alt="Estado del workflow pages" src="https://github.com/davidop/fabric-as-code-sdd/actions/workflows/pages.yml/badge.svg"/></a>
 <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-0e5a3e?style=flat-square"/></a>
 <img alt="Terraform 1.8 o posterior" src="https://img.shields.io/badge/Terraform-1.8%2B-844fba?style=flat-square"/>
 <img alt="Python 3.11 o 3.12" src="https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776ab?style=flat-square"/>
@@ -21,7 +22,9 @@ Las personas y los agentes de IA leen [`spec.md`](specs/001-ventas-contoso/spec.
 
 [**VISIÓN GENERAL**](#visión-general) \| [**INICIO RÁPIDO**](#inicio-rápido) \| [**ESCENARIO**](#escenario-de-la-sesión) \| [**DOCUMENTACIÓN**](#documentación)
 
-<a href="assets/presentation/Fabric_as_Code_SDD_Fabric_Christmas_Presents_2026.pptx"><strong>▶ ABRIR LA PRESENTACIÓN (PPTX)</strong></a>
+<a href="https://davidop.github.io/fabric-as-code-sdd/"><strong>▶ ABRIR PRESENTACIÓN INTERACTIVA</strong></a>
+
+<a href="assets/presentation/Fabric_as_Code_SDD_Fabric_Christmas_Presents_2026.pptx">Descargar en PowerPoint</a>
 
 </div>
 <br/>
@@ -245,6 +248,7 @@ El [guion de la demo](docs/demo/RUNBOOK.md) lo cuenta [paso a paso](docs/demo/RU
 | [Especificación](specs/001-ventas-contoso/spec.md), [plan](specs/001-ventas-contoso/plan.md) y [tareas](specs/001-ventas-contoso/tasks.md) | Qué se construye, cómo y qué falta por verificar |
 | [Contrato ejecutable](specs/001-ventas-contoso/solution.yml) | Entornos, ítems, datos de ejemplo y comprobaciones |
 | [Arquitectura](docs/architecture/ARCHITECTURE.md) | Responsabilidades y cómo cambia un ítem de un entorno a otro |
+| [Presentación en HTML](slides/README.md) | Teclas, notas del orador, exportación a PDF y cómo editarla |
 | [Guion de la demo](docs/demo/RUNBOOK.md) | Pasos, frases, plan B y problemas habituales |
 | [Configurar GitHub](docs/GITHUB_SETUP.md) | Identidad de despliegue, environment, secretos y workflows |
 | [GSD](docs/gsd/) | Contexto, plan y estado que guían al agente de IA |
@@ -262,8 +266,9 @@ scripts/fabric/             Alternativa: exportación y Bulk Import por API REST
 tests/                      Tests de la puerta y de la estructura
 data/raw/                   Ventas sintéticas
 docs/                       Guion, arquitectura, GSD y referencias
+slides/                     Presentación en HTML, publicada en GitHub Pages
 assets/                     Presentación, plantilla, banner y logos
-.github/workflows/          Validación de cada PR y despliegue manual en test
+.github/workflows/          Validación de cada PR, despliegue manual en test y publicación de Pages
 ```
 
 ### Recursos relacionados
