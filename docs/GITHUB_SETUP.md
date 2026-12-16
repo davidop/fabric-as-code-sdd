@@ -8,23 +8,23 @@
 
 ## Identidad de despliegue
 
-1. Registra una aplicación en Entra ID.
-2. Pide al administrador de Fabric que permita a las service principals usar las API de Fabric.
-3. Indica el Object ID de la service principal en `deployer_object_id` (`infra/terraform/terraform.tfvars`) y aplica Terraform. Tendrá el rol Contributor en cada workspace.
+1. Registra una aplicación en Entra ID, sin secreto de cliente.
+2. Añádele una credencial federada (**Certificates & secrets → Federated credentials**) para el environment `test` de tu repositorio. El `subject` tiene que coincidir exactamente con el que envía GitHub. Para ver su prefijo, ejecuta `gh api repos/<owner>/<repo>/actions/oidc/customization/sub` y añade `:environment:test`.
+3. Pide al administrador de Fabric que permita a las service principals usar las API de Fabric.
+4. Indica el Object ID de la service principal en `deployer_object_id` (`infra/terraform/terraform.tfvars`) y aplica Terraform. Tendrá el rol Contributor en cada workspace.
 
 ## Environment `test`
 
 Crea un environment llamado `test` en **Settings → Environments** y añade:
 
 - Revisores obligatorios, para que una persona apruebe cada despliegue.
-- Estos secretos:
+- Estos dos identificadores, como secretos para que no aparezcan en los logs:
   - `FABRIC_TENANT_ID`
   - `FABRIC_CLIENT_ID`
-  - `FABRIC_CLIENT_SECRET`
 
 Los workspaces se resuelven por nombre desde `solution.yml`, así que no hace falta guardar sus IDs.
 
-Para producción, sustituye el secreto de cliente por credenciales federadas (OIDC): no hay nada que rotar ni que filtrar.
+GitHub Actions inicia sesión con OIDC: no hay ningún secreto de cliente que rotar ni que filtrar.
 
 ## Workflows
 

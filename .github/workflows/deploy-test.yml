@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write # para iniciar sesión con OIDC, sin secreto de cliente
 
 concurrency: deploy-test
 
@@ -21,10 +22,6 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: test
-    env:
-      FABRIC_TENANT_ID: ${{ secrets.FABRIC_TENANT_ID }}
-      FABRIC_CLIENT_ID: ${{ secrets.FABRIC_CLIENT_ID }}
-      FABRIC_CLIENT_SECRET: ${{ secrets.FABRIC_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -41,6 +38,14 @@ jobs:
           python scripts/sdd/deploy.py --environment test --dry-run
           python scripts/sdd/smoke_test.py --environment test --dry-run
 
+      - name: Iniciar sesión con OIDC
+        if: inputs.dry_run == 'false'
+        uses: azure/login@v3
+        with:
+          tenant-id: ${{ secrets.FABRIC_TENANT_ID }}
+          client-id: ${{ secrets.FABRIC_CLIENT_ID }}
+          allow-no-subscriptions: true
+
       - name: Publicar con fabric-cicd
         if: inputs.dry_run == 'false'
         run: python scripts/sdd/deploy.py --environment test
@@ -50,5 +55,5 @@ jobs:
         run: |
           # El runner no tiene llavero del sistema: sin esta opción fab no puede guardar la sesión.
           fab config set encryption_fallback_enabled true
-          fab auth login -u "$FABRIC_CLIENT_ID" -p "$FABRIC_CLIENT_SECRET" --tenant "$FABRIC_TENANT_ID"
+          fab auth login --azure-cli
           python scripts/sdd/smoke_test.py --environment test

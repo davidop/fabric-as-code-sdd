@@ -238,7 +238,7 @@ El [guion de la demo](docs/demo/RUNBOOK.md) lo cuenta [paso a paso](docs/demo/RU
 
 - La puerta rechaza cualquier GUID de `fabric-src/` que no sea un `logicalId` del repositorio, para que no se cuelen IDs de un entorno.
 - El workflow de despliegue usa el environment `test` de GitHub, donde puedes exigir la aprobación de una persona.
-- Las credenciales se guardan como secretos de ese environment, nunca en archivos. Para producción, usa credenciales federadas (OIDC) en lugar de un secreto de cliente.
+- GitHub Actions inicia sesión con credenciales federadas (OIDC), válidas solo para ese environment. No hay ningún secreto de cliente guardado.
 - El estado de Terraform es local y no se versiona. Un equipo necesita un backend remoto con bloqueo.
 
 ### Guía de documentos

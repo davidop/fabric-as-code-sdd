@@ -5,7 +5,7 @@ Uso:
     python scripts/sdd/deploy.py --environment test
 
 Credenciales: FABRIC_TENANT_ID, FABRIC_CLIENT_ID y FABRIC_CLIENT_SECRET si están
-definidas; si no, la sesión de Azure CLI.
+definidas; si no, la sesión de Azure CLI. En GitHub Actions la abre azure/login con OIDC.
 """
 
 from __future__ import annotations
@@ -31,8 +31,6 @@ def get_credential():
     values = [os.environ.get(name) for name in names]
     if all(values):
         return ClientSecretCredential(*values)
-    if os.environ.get("CI"):
-        raise SystemExit(f"Faltan credenciales: {', '.join(n for n, v in zip(names, values) if not v)}")
     return AzureCliCredential()
 
 
