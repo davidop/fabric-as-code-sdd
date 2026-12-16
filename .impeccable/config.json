@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "oversized-h1",
+        "value": "*",
+        "files": [
+          "slides/index.html"
+        ],
+        "createdAt": "2026-12-16T22:10:10.714Z",
+        "reason": "Claude: falso positivo; el detector lee 8960px, pero el h1 va en un lienzo fijo de 1280x720 y cabe en tres lineas (comprobado en captura)"
+      }
+    ]
+  }
+}
