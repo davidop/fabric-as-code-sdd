@@ -125,13 +125,13 @@
 <div class="sheet-doc"><pre><span class="ln key">environments:</span><span class="ln">  dev:</span><span class="ln" data-at="2">    workspace: ws-fabricsdd-dev</span><span class="ln">  test:</span><span class="ln" data-at="2">    workspace: ws-fabricsdd-test</span><span class="ln"> </span><span class="ln key">items:</span><span class="ln">  - name: nb_fabricgsd_dev_weu_001</span><span class="ln">    type: Notebook</span><span class="ln" data-at="1">    requirements: [RF-02, RF-03, RF-04]</span><span class="ln"> </span><span class="ln key" data-at="3">verify:</span><span class="ln" data-at="3">  tables: [Tables/dbo/silver_sales, ...]</span></pre></div></div></div>
 <aside class="notes">
 <p>A la izquierda, lo que leen las personas y el agente. El criterio de aceptación de RF-03 es una fórmula, no un deseo.</p>
-<p>A la derecha, la misma especificación para las herramientas. Terraform, fabric-cicd y Fabric CLI leen este archivo. No hay nombres repetidos en ningún otro sitio.</p>
+<p>A la derecha, la misma especificación para las herramientas. Terraform, fabric-cicd y Fabric CLI leen este archivo. Los workspaces solo se nombran aquí, y la puerta comprueba que los ítems declarados son los que hay en el repositorio.</p>
 </aside>
 </section>
 
 <!-- 8 -->
 <section id="agente" data-steps="4">
-<h2>El agente propone y la especificación decide</h2>
+<h2>El agente propone y las personas deciden</h2>
 <div class="method">
 <div class="dim" data-at="0" style="--c:#d91c24"><h3>Especificar</h3><code>/gsd-spec-phase</code><p class="soft">Aclara qué se entrega y qué queda fuera</p></div>
 <div class="dim" data-at="1" style="--c:#f4c430"><h3>Planificar</h3><code>/gsd-plan-phase</code><p class="soft">Divide el trabajo y revisa el plan</p></div>
@@ -329,17 +329,16 @@ todos los entornos
 
 parameter.yml: la regla
 ENVIRONMENT <span class="bad">no cubre prod</span></pre></div></div>
-<div class="in" data-at="3"><h3>Se corrige y todo encaja</h3><div class="term"><p class="name">terraform test -verbose</p><pre>ws-fabricsdd-dev
+<div class="in" data-at="3"><h3>Se corrige y todo encaja</h3><div class="term"><p class="name">parameter.yml</p><pre class="fix"><span class="hl">+ prod: "prod"</span></pre><p class="name">terraform test -verbose</p><pre>ws-fabricsdd-dev
 ws-fabricsdd-test
 <span class="hl">ws-fabricsdd-prod</span>
-
 <b>Plan: 3 to add</b>, 0 to change</pre></div></div></div>
 <p class="punch in" data-at="4">No hubo que tocar Terraform ni Python</p>
 <aside class="notes">
 <p>El momento clave de la demo. Hacedlo en directo.</p>
 <p>1. Añadid prod en solution.yml.</p>
 <p>2. Pasad la puerta: falla, porque parameter.yml no cubre prod. Nadie tuvo que acordarse.</p>
-<p>3. Añadid el valor y repetid: ahora pasa, y Terraform planifica tres workspaces sin haber tocado su código.</p>
+<p>3. Añadid prod: "prod" en parameter.yml y repetid: ahora pasa, y Terraform planifica tres workspaces sin haber tocado su código.</p>
 <p>Al terminar: git restore specs fabric-src</p>
 </aside>
 </section>

@@ -252,6 +252,7 @@ kbd{font:600 16px AtkinsonMono,monospace;border:1px solid #5f8c78;border-radius:
 .prod h3{min-height:40px;margin-bottom:12px;font-size:25px}
 .prod .term,.prod .sheet-doc{height:290px;box-sizing:border-box;padding:22px}
 .reveal .prod pre{font-size:18px}
+.reveal .prod .fix{margin-bottom:18px}
 .add[data-at]{display:block;background:#fbe7a1;margin:0 -22px;padding:0 22px;font-weight:650}
 .add[data-at]:not(.on){opacity:0;transform:translateX(-20px)}
 .err.on .term{animation:shake .5s .25s}
