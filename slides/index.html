@@ -259,10 +259,9 @@
 <rect class="tile" x="1065" y="539" width="58" height="58" rx="10"/><image href="assets/icons/notebook.svg" x="1075" y="549" width="38" height="38"/><text class="n" x="1094" y="619">Notebook</text><text x="1094" y="640">csv, silver, gold</text>
 </svg>
 <aside class="notes">
-<p>Este es el mapa completo antes de la demo. Seguid primero la línea roja: las definiciones salen del repositorio, pasan la puerta y fabric-cicd las publica en test.</p>
-<p>Después, solution.yml: de ahí leen los nombres y entornos la puerta, Terraform, fabric-cicd y Fabric CLI.</p>
-<p>Terraform está fuera de GitHub Actions a propósito: crea los workspaces antes, con terraform apply. Los workflows solo lo validan y lo prueban con un proveedor simulado.</p>
-<p>El despliegue a test se lanza a mano. Al final, Fabric CLI sube el CSV, ejecuta el notebook y comprueba que las tablas existen en el Lakehouse.</p>
+<p>Todas las herramientas leen los nombres y entornos de solution.yml.</p>
+<p>Terraform crea antes los workspaces; los workflows solo lo prueban.</p>
+<p>Línea roja: se lanza a mano, pasa la puerta y fabric-cicd publica en test. Después, Fabric CLI ejecuta el notebook y comprueba las tablas.</p>
 </aside>
 </section>
 
