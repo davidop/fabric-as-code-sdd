@@ -38,26 +38,32 @@ Las personas y los agentes de IA leen [`spec.md`](specs/001-ventas-contoso/spec.
 
 ### Arquitectura de la solución
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/stack-diagram-dark.png"/>
-  <img alt="Un agente de IA guiado por GSD propone cambios al repositorio de GitHub, que contiene fabric-src, solution.yml e infra/terraform. Terraform se ejecuta antes y crea los workspaces ws-fabricsdd-dev y ws-fabricsdd-test. En GitHub Actions, validate_spec.py valida las definiciones, fabric-cicd las publica en ws-fabricsdd-test y Fabric CLI ejecuta el notebook y comprueba el resultado. El notebook escribe las tablas silver_sales y gold_sales_metrics en el Lakehouse. Terraform, validate_spec.py, fabric-cicd y Fabric CLI leen los nombres y entornos de solution.yml" src="docs/architecture/stack-diagram.png" width="100%"/>
-</picture>
+<img alt="Un agente de IA guiado por GSD propone cambios al repositorio de GitHub, que contiene fabric-src, solution.yml e infra/terraform. Terraform se ejecuta antes y crea los workspaces ws-fabricsdd-dev y ws-fabricsdd-test. En GitHub Actions, validate_spec.py valida las definiciones, fabric-cicd las publica en ws-fabricsdd-test y Fabric CLI ejecuta el notebook y comprueba el resultado. El notebook escribe las tablas silver_sales y gold_sales_metrics en el Lakehouse. Terraform, validate_spec.py, fabric-cicd y Fabric CLI leen los nombres y entornos de solution.yml" src="docs/architecture/stack-diagram.png" width="100%"/>
 
 Cada recurso tiene un solo dueño. `terraform apply` se lanza antes y fuera de los workflows: GitHub Actions solo valida y prueba la infraestructura. El detalle está en [Arquitectura](docs/architecture/ARCHITECTURE.md).
 
 ### El ciclo SDD
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1a1f27", "primaryBorderColor": "#8b929b", "lineColor": "#555b63", "textColor": "#1a1f27", "edgeLabelBackground": "#f9fafe"}}}%%
 flowchart LR
-    A[Requisitos] --> B["Especificación<br/>spec.md + solution.yml"]
-    B --> C["Agente de IA<br/>implementa"]
-    C --> D["Pull request"]
-    D --> V{"Puerta<br/>validate_spec.py"}
-    V -->|no cumple| C
-    V -->|cumple| E["Terraform<br/>workspaces"]
-    E --> F["fabric-cicd<br/>artefactos"]
-    F --> G["Fabric CLI<br/>comprobación"]
-    G -. lo aprendido .-> B
+    subgraph ciclo[" "]
+        direction LR
+        A[Requisitos] --> B["Especificación<br/>spec.md + solution.yml"]
+        B --> C["Agente de IA<br/>implementa"]
+        C --> D["Pull request"]
+        D --> V{"Puerta<br/>validate_spec.py"}
+        V -->|no cumple| C
+        V -->|cumple| E["Terraform<br/>workspaces"]
+        E --> F["fabric-cicd<br/>artefactos"]
+        F --> G["Fabric CLI<br/>comprobación"]
+        G -. lo aprendido .-> B
+    end
+    classDef puerta fill:#e6f1fe,stroke:#0073ec,color:#1a1f27
+    classDef fabric fill:#eaf7f2,stroke:#1a8a72,color:#1a1f27
+    class V puerta
+    class E,F,G fabric
+    style ciclo fill:#f9fafe,stroke:#d0d5db
 ```
 
 ### Tecnología de un vistazo
