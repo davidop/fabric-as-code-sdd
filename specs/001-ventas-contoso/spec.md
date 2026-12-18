@@ -28,7 +28,7 @@ Una solución de ventas en Microsoft Fabric que se pueda crear, revisar, despleg
 | RNF-03 | Cada paso se puede ensayar sin tocar Fabric. | Despliegue y smoke test admiten `--dry-run`; Terraform se prueba con un proveedor simulado. |
 | RNF-04 | Ningún cambio llega a `test` sin validación. | El workflow de despliegue ejecuta la puerta antes de publicar y usa el environment `test` de GitHub. |
 | RNF-05 | Un despliegue solo termina cuando se comprueba. | El smoke test ejecuta el notebook y verifica que existen las tablas. |
-| RNF-05 | La capa gold resume las ventas por región. | `gold_region_sales` tiene una fila por región. `MarginPercentage` se calcula como margen total entre ingresos totales, no como media de porcentajes. Los ingresos suman lo mismo que en `silver_sales`. |
+| RNF-06 | La capa gold resume las ventas por región. | `gold_region_sales` tiene una fila por región. `MarginPercentage` se calcula como margen total entre ingresos totales, no como media de porcentajes. Los ingresos suman lo mismo que en `silver_sales`. |
 
 ## Fuera de alcance
 

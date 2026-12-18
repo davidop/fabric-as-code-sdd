@@ -13,6 +13,7 @@ Cada tarea indica los requisitos que cubre y el artefacto que la demuestra. La p
 - [x] T07 (RNF-03, RNF-05): comprobar el despliegue con Fabric CLI → `scripts/sdd/smoke_test.py`
 - [x] T08 (RNF-04): validar cada PR → `.github/workflows/validate.yml`
 - [x] T09 (RNF-04, RNF-05): desplegar y comprobar `test` → `.github/workflows/deploy-test.yml`
+- [x] T10 (RNF-06): resumir las ventas por región → `fabric-src/nb_fabricgsd_dev_weu_001.Notebook/notebook-content.py`
 
 ## Verificación contra un tenant real
 
