@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 import yaml
@@ -21,9 +22,10 @@ CURRENT_WORKSPACE = "00000000-0000-0000-0000-000000000000"
 
 
 def check_traceability(spec: str, tasks: str, solution: dict, root: Path = ROOT) -> list[str]:
-    """Todo requisito tiene tarea, y toda tarea apunta a un artefacto que existe."""
-    errors = []
-    defined = set(re.findall(rf"^\| ({REQUIREMENT}) \|", spec, re.MULTILINE))
+    """Cada requisito tiene un ID único y una tarea, y toda tarea apunta a un artefacto que existe."""
+    ids = re.findall(rf"^\| ({REQUIREMENT}) \|", spec, re.MULTILINE)
+    defined = set(ids)
+    errors = [f"{req}: el ID se repite en spec.md ({count} veces)" for req, count in sorted(Counter(ids).items()) if count > 1]
     covered: set[str] = set()
 
     for line in tasks.splitlines():

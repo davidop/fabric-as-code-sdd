@@ -40,6 +40,12 @@ def test_task_without_artifact_is_rejected(tmp_path):
     assert errors == ["T01: no existe el artefacto missing.tf"]
 
 
+def test_duplicate_requirement_id_is_rejected(tmp_path):
+    (tmp_path / "a.tf").touch()
+    errors = validate_spec.check_traceability("| RF-01 | x |\n| RF-01 | y |", "- [x] T01 (RF-01): x → `a.tf`", SOLUTION, tmp_path)
+    assert errors == ["RF-01: el ID se repite en spec.md (2 veces)"]
+
+
 def test_undeclared_item_is_rejected(tmp_path):
     make_item(tmp_path)
     make_item(tmp_path, "hecho_con_clics")
