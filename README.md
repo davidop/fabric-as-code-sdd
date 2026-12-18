@@ -41,7 +41,7 @@ Las personas y los agentes de IA leen [`spec.md`](specs/001-ventas-contoso/spec.
 
 ### Arquitectura de la solución
 
-<img alt="Un agente de IA guiado por GSD propone cambios al repositorio de GitHub, que contiene fabric-src, solution.yml e infra/terraform. Terraform se ejecuta antes y crea los workspaces ws-fabricsdd-dev y ws-fabricsdd-test. En GitHub Actions, validate_spec.py valida las definiciones, fabric-cicd las publica en ws-fabricsdd-test y Fabric CLI ejecuta el notebook y comprueba el resultado. El notebook escribe las tablas silver_sales y gold_sales_metrics en el Lakehouse. Terraform, validate_spec.py, fabric-cicd y Fabric CLI leen los nombres y entornos de solution.yml" src="docs/architecture/stack-diagram.png" width="100%"/>
+<img alt="Un agente de IA guiado por GSD propone cambios al repositorio de GitHub, que contiene fabric-src, solution.yml e infra/terraform. Terraform se ejecuta antes y crea los workspaces ws-fabricsdd-dev y ws-fabricsdd-test. En GitHub Actions, validate_spec.py valida las definiciones, fabric-cicd las publica en ws-fabricsdd-test y Fabric CLI ejecuta el notebook y comprueba el resultado. El notebook escribe las tablas silver_sales, gold_sales_metrics y gold_region_sales en el Lakehouse. Terraform, validate_spec.py, fabric-cicd y Fabric CLI leen los nombres y entornos de solution.yml" src="docs/architecture/stack-diagram.png" width="100%"/>
 
 Cada recurso tiene un solo dueño. `terraform apply` se lanza antes y fuera de los workflows: GitHub Actions solo valida y prueba la infraestructura. El detalle está en [Arquitectura](docs/architecture/ARCHITECTURE.md).
 
