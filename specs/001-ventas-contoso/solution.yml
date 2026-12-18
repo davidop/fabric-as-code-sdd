@@ -15,7 +15,7 @@ items:
     requirements: [RF-01]
   - name: nb_fabricgsd_dev_weu_001
     type: Notebook
-    requirements: [RF-02, RF-03, RF-04]
+    requirements: [RF-02, RF-03, RF-04, RNF-06]
 
 # Datos de ejemplo que el smoke test sube al Lakehouse antes de ejecutar el notebook.
 seed:
@@ -29,3 +29,4 @@ verify:
   tables:
     - Tables/dbo/silver_sales
     - Tables/dbo/gold_sales_metrics
+    - Tables/dbo/gold_region_sales
