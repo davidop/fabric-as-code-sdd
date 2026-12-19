@@ -4,7 +4,7 @@
 
 Dry-run demo for Global Fabric Day 2026: item definitions, validation and Bulk Import.
 
-## Phase 2: Spec-Driven Cycle (In Progress)
+## Phase 2: Spec-Driven Cycle (Done)
 
 **Goal:** Go from a specification to a verified deployment for Fabric Christmas Presents 2026.
 
