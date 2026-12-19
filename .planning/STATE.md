@@ -5,7 +5,7 @@ current_phase_name: Spec-Driven Cycle
 status: executing
 last_updated: "2026-12-19T10:00:00.000Z"
 last_activity: 2026-12-19
-last_activity_desc: "V02 and V03 passed against the demo tenant (deploy-test run 50472637468)"
+last_activity_desc: "V01 confirmed against the demo tenant: terraform plan reports no changes"
 state_head: bb73e44ff0e0aa3a509eaf01ae9910d59516117e
 ---
 
@@ -14,7 +14,7 @@ state_head: bb73e44ff0e0aa3a509eaf01ae9910d59516117e
 **Phase:** 2 (Spec-Driven Cycle)
 **Status:** In progress
 **Updated:** 2026-12-19
-**Last activity:** 2026-12-19 - V02 and V03 passed against the demo tenant (deploy-test run 50472637468)
+**Last activity:** 2026-12-19 - V01 confirmed against the demo tenant: terraform plan reports no changes
 
 ## Completed
 
@@ -29,11 +29,11 @@ state_head: bb73e44ff0e0aa3a509eaf01ae9910d59516117e
 - Notebook logic on Spark 3.5
 - `fabric-cicd` publishing against a simulated Fabric API: order, ID rebinding and parameters
 - V02 and V03 against the demo tenant on 2026-12-19 ([deploy-test run](https://github.com/davidop/fabric-as-code-sdd/actions/runs/50472637468)): both items published to `ws-fabricsdd-test`, the notebook job completed (RNF-06 checks included) and the three tables exist
+- V01 against the demo tenant on 2026-12-19: `terraform plan` refreshed the capacity, both workspaces and the deployer role assignments and reported no changes
 
 ## Pending
 
-1. Confirm V01 (`terraform apply` creates both workspaces) against the demo tenant.
-2. Record a backup video.
+1. Record a backup video.
 
 ### Quick Tasks Completed
 

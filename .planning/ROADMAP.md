@@ -14,7 +14,7 @@ Dry-run demo for Global Fabric Day 2026: item definitions, validation and Bulk I
 - [x] Fabric CLI smoke test
 - [x] CI validation and manual deployment workflow
 - [x] Runbook and slides
-- [ ] Full run against the demo tenant (V01 to V03 in `tasks.md`)
+- [x] Full run against the demo tenant (V01 to V03 in `tasks.md`)
 
 ## Phase 3: Semantic Model and Report (Planned)
 
