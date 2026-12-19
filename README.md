@@ -30,7 +30,7 @@ Las personas y los agentes de IA leen [`spec.md`](specs/001-ventas-contoso/spec.
 <br/>
 
 > [!IMPORTANT]
-> **Ejemplo de la comunidad, no un repositorio oficial de Microsoft.** Nada llama a Fabric por defecto: el workflow de despliegue solo ensaya si no se le indica lo contrario. El ciclo está probado en local y con simulaciones; la [verificación contra un tenant real](#qué-está-comprobado) sigue pendiente.
+> **Ejemplo de la comunidad, no un repositorio oficial de Microsoft.** Nada llama a Fabric por defecto: el workflow de despliegue solo ensaya si no se le indica lo contrario. El ciclo está probado en local, con simulaciones y con una publicación y un smoke test en el tenant de la demo; falta confirmar `terraform apply` (ver [Qué está comprobado](#qué-está-comprobado)).
 
 > [!NOTE]
 > **El agente propone y las personas deciden.** El agente de IA implementa a partir de la especificación, pero sus cambios entran por pull request, como los de cualquiera. Todos los datos de ventas son **sintéticos**.
@@ -286,13 +286,13 @@ assets/                     Presentación, plantilla, banner y logos
 
 ## Qué está comprobado
 
-Última comprobación: 16 de diciembre de 2026.
+Última comprobación: 19 de diciembre de 2026.
 
 | Modo | Qué se ejecuta | Estado | Qué demuestra |
 |---|---|---|---|
 | **ENSAYO** | La puerta, los tests y `--dry-run`, en tu equipo | ✅ Hecho | El repositorio cumple la especificación y se sabe qué se publicaría |
 | **SIMULADO** | Terraform con proveedor simulado, `fabric-cicd` contra una API simulada y el notebook en Spark 3.5 local | ✅ Hecho | La lógica funciona; **no** es evidencia de un despliegue en Fabric |
-| **REAL** | `terraform apply`, publicación y smoke test en un tenant | ⏳ Pendiente | [Tareas V01 a V03](specs/001-ventas-contoso/tasks.md#verificación-contra-un-tenant-real) |
+| **REAL** | `terraform apply`, publicación y smoke test en un tenant | 🟡 Parcial | La publicación (V02) y el smoke test (V03) pasaron en el [tenant de la demo](https://github.com/davidop/fabric-as-code-sdd/actions/runs/50472637468): el notebook se ejecutó y escribió las tres tablas. Falta confirmar `terraform apply` (V01). [Tareas V01 a V03](specs/001-ventas-contoso/tasks.md#verificación-contra-un-tenant-real) |
 
 **Límites de la demo:** cubre un Lakehouse y un notebook; el modelo semántico y el informe son el siguiente incremento. El soporte de CI/CD varía según el tipo de ítem de Fabric, así que consulta la documentación antes de ampliar el alcance.
 

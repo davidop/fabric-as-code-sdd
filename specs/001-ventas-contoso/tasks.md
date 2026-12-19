@@ -18,5 +18,5 @@ Cada tarea indica los requisitos que cubre y el artefacto que la demuestra. La p
 ## Verificación contra un tenant real
 
 - [ ] V01: `terraform apply` crea los dos workspaces
-- [ ] V02: `deploy.py --environment test` publica los dos ítems
-- [ ] V03: `smoke_test.py --environment test` termina sin errores
+- [x] V02: `deploy.py --environment test` publica los dos ítems
+- [x] V03: `smoke_test.py --environment test` termina sin errores
