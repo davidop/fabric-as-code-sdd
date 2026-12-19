@@ -32,5 +32,6 @@ Mostrar el ciclo completo, de los requisitos al despliegue comprobado, con la es
 
 ## Pendiente
 
-- [ ] Ejecutar V01, V02 y V03 de `tasks.md` contra el tenant de la demo.
+- [x] Ejecutar V02 y V03 de `tasks.md` contra el tenant de la demo ([19 de diciembre](https://github.com/davidop/fabric-as-code-sdd/actions/runs/50472637468)).
+- [ ] Confirmar V01 (`terraform apply` crea los dos workspaces).
 - [ ] Grabar un vídeo de respaldo.

@@ -3,9 +3,9 @@ gsd_state_version: "1.0"
 current_phase: 2
 current_phase_name: Spec-Driven Cycle
 status: executing
-last_updated: "2026-12-18T19:50:46.298Z"
-last_activity: 2026-12-18
-last_activity_desc: "Completed quick task 261218-ssg: Detectar IDs de requisito duplicados en validate_spec.py"
+last_updated: "2026-12-19T10:00:00.000Z"
+last_activity: 2026-12-19
+last_activity_desc: "V02 and V03 passed against the demo tenant (deploy-test run 50472637468)"
 state_head: bb73e44ff0e0aa3a509eaf01ae9910d59516117e
 ---
 
@@ -13,8 +13,8 @@ state_head: bb73e44ff0e0aa3a509eaf01ae9910d59516117e
 
 **Phase:** 2 (Spec-Driven Cycle)
 **Status:** In progress
-**Updated:** 2026-12-16
-**Last activity:** 2026-12-18 - Completed quick task 261218-ssg: Detectar IDs de requisito duplicados en validate_spec.py
+**Updated:** 2026-12-19
+**Last activity:** 2026-12-19 - V02 and V03 passed against the demo tenant (deploy-test run 50472637468)
 
 ## Completed
 
@@ -28,12 +28,12 @@ state_head: bb73e44ff0e0aa3a509eaf01ae9910d59516117e
 - Validation gate, unit tests and `terraform test` (mock provider)
 - Notebook logic on Spark 3.5
 - `fabric-cicd` publishing against a simulated Fabric API: order, ID rebinding and parameters
+- V02 and V03 against the demo tenant on 2026-12-19 ([deploy-test run](https://github.com/davidop/fabric-as-code-sdd/actions/runs/50472637468)): both items published to `ws-fabricsdd-test`, the notebook job completed (RNF-06 checks included) and the three tables exist
 
 ## Pending
 
-1. Run V01, V02 and V03 (`specs/001-ventas-contoso/tasks.md`) against the demo tenant.
-2. Configure the GitHub `test` environment (`docs/GITHUB_SETUP.md`).
-3. Record a backup video.
+1. Confirm V01 (`terraform apply` creates both workspaces) against the demo tenant.
+2. Record a backup video.
 
 ### Quick Tasks Completed
 
