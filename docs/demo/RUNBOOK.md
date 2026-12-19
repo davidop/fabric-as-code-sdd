@@ -3,7 +3,7 @@
 **Fabric as Code: de la especificación al despliegue con SDD**
 Fabric Christmas Presents 2026 · David Oliva y Jorge Fernández Sánchez
 
-Los pasos 1, 2, 3A, 4A, 5A y 6 funcionan **sin tenant**. Los pasos 3B, 4B y 5B llaman a Fabric.
+Los pasos 1, 2, 3A, 4A, 5A, 6 y 7 funcionan **sin tenant**. Los pasos 3B, 4B y 5B, y el 7.7, llaman a Fabric.
 
 ## Antes de la sesión
 
@@ -15,7 +15,8 @@ Los pasos 1, 2, 3A, 4A, 5A y 6 funcionan **sin tenant**. Los pasos 3B, 4B y 5B l
 - [ ] `az login` con la identidad de la demo y después `fab auth login --azure-cli`, que reutiliza esa sesión. Comprobar la cuenta con `az account show`.
 - [ ] Pasos 3B, 4B y 5B ejecutados una vez. El primer arranque de Spark es lento.
 - [ ] Pestañas abiertas: VS Code, el workspace `ws-fabricsdd-test` y el último run de `validate`.
-- [ ] Árbol de Git limpio, para poder deshacer el paso 6.
+- [ ] Árbol de Git limpio, para poder deshacer los pasos 6 y 7.
+- [ ] Si se va a hacer el paso 7: ensayarlo entero una vez y guardar el resultado en la rama local `demo/rf-06-hecho`, como plan B.
 
 ## Tiempos
 
@@ -29,6 +30,7 @@ Medidos el 17 de diciembre de 2026 en una trial F4, una o dos veces cada uno. Si
 | 4B. `deploy.py` | 36 s | En un workspace vacío. Crear el Lakehouse se lleva 15 s. |
 | 5B. `smoke_test.py` | 2 min 15 s | El notebook tarda 1 min 10 s, **sin nada nuevo en pantalla** |
 | `deploy-test` en GitHub Actions | 2 min 15 s | Desde la aprobación, con los artefactos ya publicados antes |
+| 7. `/gsd-quick` | Más de 10 min | Sin medir con precisión: el 18 de diciembre solo el planner tardó unos 8 min |
 
 Hacer 3B, 4B y 5B en directo son unos 3 min 20 s de espera. Lanzar `deploy-test` son unos 3 min, contando la aprobación.
 
@@ -160,6 +162,88 @@ python scripts/sdd/deploy.py --environment prod --dry-run
 git restore specs fabric-src
 ```
 
+## 7. Un requisito nuevo, implementado por el agente (opcional)
+
+Negocio pide un dato nuevo. Esta vez el cambio necesita código, y lo escribe el agente con GSD a partir de la especificación.
+
+**Tiempo:** `/gsd-quick` tarda más de 10 minutos. Hacerlo al final y, mientras trabaja, enseñar el plan. Si no hay tiempo, enseñar la rama `demo/rf-06-hecho` preparada antes de la sesión.
+
+**1.** Crear una rama:
+
+```bash
+git switch -c demo/rf-06
+```
+
+**2.** Escribir el requisito al final de la tabla de requisitos funcionales de `specs/001-ventas-contoso/spec.md`:
+
+```markdown
+| RF-06 | La capa gold resume las ventas por producto. | `gold_product_sales` tiene una fila por producto. Los ingresos suman lo mismo que en `silver_sales`. |
+```
+
+**3.** Pasar la puerta:
+
+```bash
+python scripts/sdd/validate_spec.py
+```
+
+**Resultado:** falla. `RF-06: requisito sin tarea que lo cubra`.
+
+> "La especificación ya dice qué queremos. Se lo pedimos al agente, y la puerta decidirá si lo ha hecho."
+
+**4.** Pedírselo al agente, en Claude Code:
+
+```text
+/gsd-quick RF-06 de specs/001-ventas-contoso/spec.md en el notebook existente. Actualiza tasks.md y solution.yml, incluida la tabla en verify. No cambies los demás requisitos ni despliegues nada. Termina cuando pasen validate_spec.py y los tests.
+```
+
+Cuando aparezca, enseñar el plan en `.planning/quick/<id>-…/<id>-PLAN.md`: cada tarea cita RF-06 y el archivo que toca.
+
+**5.** Ver qué ha cambiado:
+
+```bash
+git log --oneline main..HEAD
+git diff main --stat
+```
+
+**6.** Comprobarlo:
+
+```bash
+python scripts/sdd/validate_spec.py
+python -m pytest -q
+python scripts/sdd/deploy.py --environment test --dry-run
+python scripts/sdd/smoke_test.py --environment test --dry-run
+```
+
+**Resultado:** la puerta y los tests pasan. El notebook aparece con RF-06 entre sus requisitos, y el smoke test buscaría `gold_product_sales`.
+
+> "El agente no decide cuándo ha terminado. Lo decide la especificación."
+
+**7. Con tenant (opcional):** unos 3 minutos, contando la aprobación.
+
+```bash
+git push -u origin demo/rf-06
+gh workflow run deploy-test.yml --ref demo/rf-06 -f dry_run=false
+gh run watch
+```
+
+Aprobar el despliegue en GitHub ("Review deployments"). **Resultado:** `gold_product_sales * true` y `Smoke test: OK`.
+
+**8.** Deshacer:
+
+```bash
+git switch main
+git branch -D demo/rf-06
+```
+
+Si se hizo el paso 7, borrar también la rama remota y volver a desplegar `main`:
+
+```bash
+git push origin --delete demo/rf-06
+gh workflow run deploy-test.yml --ref main -f dry_run=false
+```
+
+La tabla `gold_product_sales` se queda en el Lakehouse, porque el despliegue no borra tablas.
+
 ---
 
 ## Plan B
@@ -170,6 +254,7 @@ git restore specs fabric-src
 | `terraform apply` | Enseñar el plan y el workspace creado antes de la sesión. |
 | `deploy.py` | Enseñar el ensayo y el último run de `deploy-test` con publicación real. |
 | El notebook pasa de 2 min | Enseñar la ejecución anterior en el workspace. |
+| `/gsd-quick` tarda o se para | Enseñar la rama `demo/rf-06-hecho` ensayada antes. |
 
 ## Problemas habituales
 
@@ -180,3 +265,4 @@ git restore specs fabric-src
 | El workspace no tiene capacidad asignada | `fabric-cicd` se niega a publicar. Aplicar antes Terraform. |
 | No se encuentra el workspace | La identidad no tiene rol en él. Revisar `deployer_object_id`. |
 | El smoke test falla en `job run` | Abrir la ejecución del notebook: casi siempre es un criterio de aceptación que no se cumple. |
+| `/gsd-quick` se para con `exit 42` | El ejecutor arrancó en un worktree que sale de `origin/main`, sin el plan. Comprobar que `.planning/config.json` tiene `"use_worktrees": false`. |

@@ -12,7 +12,8 @@
     "shipping_enabled": true,
     "code_review_enabled": true,
     "plan_review_convergence": false,
-    "mempalace_enabled": false
+    "mempalace_enabled": false,
+    "use_worktrees": false
   },
   "gsd": {
     "planning_directory": ".planning",
