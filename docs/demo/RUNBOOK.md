@@ -3,7 +3,7 @@
 **Fabric as Code: de la especificación al despliegue con SDD**
 Fabric Christmas Presents 2026 · David Oliva y Jorge Fernández Sánchez
 
-Los pasos 1, 2, 3A, 4A, 5A, 6 y 7 funcionan **sin tenant**. Los pasos 3B, 4B y 5B, y el 7.7, llaman a Fabric.
+Los pasos 1, 2, 3A, 4A, 5A, 6 y 7 funcionan **sin tenant**. Los pasos 3B, 4B y 5B llaman a Fabric, y también el paso opcional con tenant de la preparación del 7.
 
 ## Antes de la sesión
 
@@ -16,7 +16,7 @@ Los pasos 1, 2, 3A, 4A, 5A, 6 y 7 funcionan **sin tenant**. Los pasos 3B, 4B y 5
 - [ ] Pasos 3B, 4B y 5B ejecutados una vez. El primer arranque de Spark es lento.
 - [ ] Pestañas abiertas: VS Code, el workspace `ws-fabricsdd-test` y el último run de `validate`.
 - [ ] Árbol de Git limpio, para poder deshacer los pasos 6 y 7.
-- [ ] Si se va a hacer el paso 7: ensayarlo entero una vez y guardar el resultado en la rama local `demo/rf-06-hecho`, como plan B.
+- [ ] Para el paso 7: hacer una vez la «Preparación» de la sección 7 y dejar el resultado en la rama local `demo/rf-06-hecho`. En directo se enseña esa rama.
 
 ## Tiempos
 
@@ -33,6 +33,25 @@ Medidos el 17 de diciembre de 2026 en una trial F4, una o dos veces cada uno. Si
 | 7. `/gsd-quick` | Más de 10 min | Sin medir con precisión: el 18 de diciembre solo el planner tardó unos 8 min |
 
 Hacer 3B, 4B y 5B en directo son unos 3 min 20 s de espera. Lanzar `deploy-test` son unos 3 min, contando la aprobación.
+
+## Presupuesto: 15 o 20 minutos
+
+Las esperas son las medidas arriba. Los tiempos con explicación son una estimación, sin cronometrar.
+
+| Paso | Con explicación |
+|---|---|
+| 1. Especificación | 2 min |
+| 2. La puerta | 1 min |
+| 3B. `terraform plan` | 1,5 min |
+| 4B. `deploy.py` | 1,5 min |
+| 5B. Smoke test | 3 min, enseñando los `assert` mientras se ejecuta el notebook |
+| 6. Añadir `prod` | 3 min |
+| 7. RF-06, con la rama preparada | 2–3 min |
+
+- **20 minutos:** todos los pasos, con el 7 desde la rama preparada. Unos 16–17 minutos con las transiciones.
+- **15 minutos:** hacer solo uno de los dos cambios, mejor el 7, que enseña al agente. El 6 queda de respaldo. Si aún vais justos, no hacer el 3B en directo: decir que el plan no detecta cambios y enseñar la captura de la grabación.
+
+`/gsd-quick` en directo no cabe en ninguno de los dos: solo el agente tarda más de 10 minutos.
 
 ---
 
@@ -162,11 +181,51 @@ python scripts/sdd/deploy.py --environment prod --dry-run
 git restore specs fabric-src
 ```
 
-## 7. Un requisito nuevo, implementado por el agente (opcional)
+## 7. Un requisito nuevo, implementado por el agente
 
 Negocio pide un dato nuevo. Esta vez el cambio necesita código, y lo escribe el agente con GSD a partir de la especificación.
 
-**Tiempo:** `/gsd-quick` tarda más de 10 minutos. Hacerlo al final y, mientras trabaja, enseñar el plan. Si no hay tiempo, enseñar la rama `demo/rf-06-hecho` preparada antes de la sesión.
+`/gsd-quick` tarda más de 10 minutos, así que en directo se enseña el resultado de un ensayo previo, la rama `demo/rf-06-hecho`. Lanzarlo en vivo solo si sobra tiempo.
+
+### En directo (2–3 min)
+
+**1.** Cambiar a la rama preparada:
+
+```bash
+git switch demo/rf-06-hecho
+```
+
+**2.** Enseñar la fila de RF-06 en `specs/001-ventas-contoso/spec.md`.
+
+> "Empezamos por aquí, por una fila en la especificación. Con solo esta fila, la puerta fallaba: `RF-06: requisito sin tarea que lo cubra`."
+
+**3.** Enseñar el prompt que recibió el agente (paso 4 de la preparación) y el plan que generó en `.planning/quick/<id>-…/<id>-PLAN.md`: cada tarea cita RF-06 y el archivo que toca.
+
+**4.** Ver qué cambió:
+
+```bash
+git log --oneline main..HEAD
+git diff main --stat
+```
+
+**5.** Comprobarlo:
+
+```bash
+python scripts/sdd/validate_spec.py
+python scripts/sdd/smoke_test.py --environment test --dry-run
+```
+
+**Resultado:** la puerta pasa y el smoke test buscaría `gold_product_sales`.
+
+> "El agente no decide cuándo ha terminado. Lo decide la especificación."
+
+**6.** Volver a `main`:
+
+```bash
+git switch main
+```
+
+### Preparación (antes de la sesión, o durante la grabación)
 
 **1.** Crear una rama:
 
@@ -228,14 +287,14 @@ gh run watch
 
 Aprobar el despliegue en GitHub ("Review deployments"). **Resultado:** `gold_product_sales * true` y `Smoke test: OK`.
 
-**8.** Deshacer:
+**8.** Guardar el resultado como la rama que se enseña en directo:
 
 ```bash
 git switch main
-git branch -D demo/rf-06
+git branch -m demo/rf-06 demo/rf-06-hecho
 ```
 
-Si se hizo el paso 7, borrar también la rama remota y volver a desplegar `main`:
+Si se desplegó en el paso 7 de esta preparación, borrar también la rama remota y volver a desplegar `main`:
 
 ```bash
 git push origin --delete demo/rf-06
@@ -254,7 +313,7 @@ La tabla `gold_product_sales` se queda en el Lakehouse, porque el despliegue no 
 | `terraform apply` | Enseñar el plan y el workspace creado antes de la sesión. |
 | `deploy.py` | Enseñar el ensayo y el último run de `deploy-test` con publicación real. |
 | El notebook pasa de 2 min | Enseñar la ejecución anterior en el workspace. |
-| `/gsd-quick` tarda o se para | Enseñar la rama `demo/rf-06-hecho` ensayada antes. |
+| No está la rama `demo/rf-06-hecho` | Hacer el paso 6, que cuenta la misma historia sin agente. |
 
 ## Problemas habituales
 
