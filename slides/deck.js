@@ -130,3 +130,22 @@ Reveal.initialize({
   pdfSeparateFragments: false,
   plugins: [RevealNotes],
 }).then(() => addEventListener("resize", drawGarland));
+
+// Botón de pantalla completa, arriba a la derecha y fuera del lienzo que escala reveal.js.
+// No aparece al exportar a PDF, dentro de un iframe (la vista del ponente carga así el deck)
+// ni en navegadores sin la API, como Safari en iPhone. La tecla F sigue funcionando.
+(() => {
+  if (printing || window.self !== window.top || !document.fullscreenEnabled) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "fs-button";
+  button.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>Pantalla completa';
+  button.addEventListener("click", () => {
+    button.blur(); // para que la barra espaciadora siga pasando diapositivas
+    document.documentElement.requestFullscreen().catch(() => {});
+  });
+  const sync = () => { button.hidden = Boolean(document.fullscreenElement); };
+  document.addEventListener("fullscreenchange", sync);
+  sync();
+  document.body.append(button);
+})();

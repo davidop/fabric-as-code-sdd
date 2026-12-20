@@ -292,3 +292,10 @@ kbd{font:600 16px AtkinsonMono,monospace;border:1px solid #5f8c78;border-radius:
 .gate+.rules{margin-top:34px}
 .case h3{margin-bottom:18px}
 html.reveal-print .reveal .slides section[id]{padding:84px 72px 64px!important;width:1280px!important;height:720px!important;min-height:720px!important}
+
+/* Botón de pantalla completa (deck.js). Se oculta en pantalla completa. */
+.fs-button{position:fixed;top:14px;right:14px;z-index:40;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.94);color:var(--fir);font:700 14px/1 Atkinson,"Segoe UI",sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(19,42,32,.12);transition:border-color .2s,background-color .2s}
+.fs-button:hover{background:#fff;border-color:var(--fir)}
+.fs-button:focus-visible{outline:2px solid var(--fir);outline-offset:2px}
+.fs-button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fs-button[hidden]{display:none}
