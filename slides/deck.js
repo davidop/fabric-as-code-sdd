@@ -103,7 +103,7 @@ function fall(now) {
 
 function enter(section) {
   const root = document.documentElement;
-  const snowy = section.classList.contains("hero") && !still && !printing;
+  const snowy = section.matches(".hero, .thanks") && !still && !printing; // la plantilla cierra con copos
   root.classList.toggle("on-color", section.classList.contains("block"));
   root.classList.toggle("party", section.id === "gracias");
   root.classList.toggle("snowing", snowy);
