@@ -61,25 +61,35 @@
 .snowing #snow{opacity:1}
 .overview #garland,.reveal-print #garland,.reveal-print #snow{display:none}
 
-/* Portada y cierre */
-/* reveal.js fija display:block en cada sección: aquí se coloca con posiciones. */
-.hero>div:first-child{width:700px}
-.reveal .hero h1{font-size:69px;font-weight:850;line-height:1;letter-spacing:-.02em;margin:46px 0 34px}
-.hero .event{display:flex;align-items:center;gap:16px;font-size:23px;line-height:1.2}
-.hero .event img{height:58px}
-.hero .who{font-size:26px}
-.hero .hint{margin-top:44px;font-size:18px;color:#a9c8b9}
-kbd{font:600 16px AtkinsonMono,monospace;border:1px solid #5f8c78;border-radius:5px;padding:1px 8px}
-.gift{position:absolute;right:40px;top:78px;width:600px;height:600px;overflow:visible}
-.gift .sheet{transform:translateY(0) rotate(-3deg);transform-origin:290px 300px}
-.gift .lid{transform:translate(258px,14px) rotate(78deg);transform-origin:290px 396px}
-.gift text{font-family:AtkinsonMono,monospace;font-weight:600;font-size:21px}
-.present .gift .sheet{animation:rise 1.5s 1s var(--out) both}
-.present .gift .lid{animation:lid 1.3s .45s cubic-bezier(.45,.05,.3,1) both}
-.present .gift .tick{stroke-dasharray:40;animation:draw .35s calc(2.1s + var(--n)*.16s) ease-out both}
-@keyframes rise{from{transform:translateY(390px) rotate(0)}}
-@keyframes lid{0%{transform:none}20%{transform:translateY(6px)}52%{transform:translate(90px,-150px) rotate(24deg)}88%{transform:translate(258px,22px) rotate(82deg)}}
-@keyframes draw{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+/* Portada: composición de la diapositiva de título de la plantilla del evento.
+   reveal.js fija display:block en cada sección: aquí se coloca con posiciones.
+   La decoración (.deco) sale de la plantilla con las mismas medidas, en un lienzo de 1280x720. */
+.cover .deco{position:absolute;inset:0;width:1280px;height:720px;overflow:hidden}
+.cover .flake{font-family:"Segoe UI Symbol","Noto Sans Symbols 2",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.cover .spark{filter:drop-shadow(0 0 4px rgba(244,196,48,.45))}
+.cover .sticker,.cover .bubble{filter:drop-shadow(0 2px 6px rgba(19,42,32,.12))}
+.cover .sticker text,.cover .bubble text{font:700 20px Gabarito,"Segoe UI",sans-serif;text-anchor:middle;dominant-baseline:central}
+.cover .sticker text{fill:var(--ink)}
+.cover .bubble text{fill:var(--red)}
+.cover .brand{position:absolute;left:72px;top:48px;display:flex;align-items:center;gap:16px;font-family:Gabarito,"Segoe UI",sans-serif;font-size:26px;font-weight:700;line-height:1.1}
+.cover .brand img{height:105px}
+.reveal .cover p{margin:0}
+.reveal .cover .event{position:absolute;left:72px;top:167px;font-family:Gabarito,"Segoe UI",sans-serif;font-size:58px;font-weight:800;line-height:68px;text-transform:uppercase}
+.cover .event span{color:var(--gold)}
+.cover .event b{color:var(--red);font-weight:800}
+.reveal .cover h1{position:absolute;left:72px;top:336px;width:759px;margin:0;font-size:44px;font-weight:700;line-height:1.2;color:#faf8f2;text-wrap:wrap}
+.reveal .cover .who{position:absolute;left:72px;top:455px;font-size:26px;line-height:32px;color:#d6e5dd}
+.cover .ribbon{position:absolute;left:72px;top:528px;display:flex;gap:10px}
+.cover .ribbon i{height:6px;width:64px;border-radius:3px;background:var(--red)}
+.cover .ribbon i:nth-child(2){width:40px;background:var(--gold)}
+.cover .ribbon i:nth-child(3){width:24px;background:#2e8b64}
+.reveal .cover .tag{position:absolute;left:72px;top:554px;font-size:16px;color:rgba(255,255,255,.75)}
+.cover .tag b{color:var(--gold);font-size:19px}
+/* Al entrar: las bolas se balancean y la pegatina y el bocadillo aparecen. */
+.present .bauble{animation:swing 2.4s var(--out) both;animation-delay:calc(var(--i)*.15s)}
+.present .pop{animation:pop .6s var(--out) both;animation-delay:var(--d)}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.reveal-print .bauble,.reveal-print .pop{animation:none}
 
 /* Quiénes somos */
 .people{display:flex;gap:130px;justify-content:center;margin-top:8px}
